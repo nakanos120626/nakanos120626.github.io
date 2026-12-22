@@ -1,0 +1,3560 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#FFF8EC" />
+    <title>献立ルーレット</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C2410C' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3v9l6.4 6.4M12 12H3'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* ===== モックの共通スタイル(create-mock/mocks/menu-roulette/assets/style.css と同じ) ===== */
+      /* 献立ルーレット 共通スタイル */
+      :root {
+        --c-bg: #fff8ec;
+        --c-surface: #ffffff;
+        --c-surface-2: #fff1dd;
+        --c-border: #ebddc8;
+        --c-border-strong: #d6c2a6;
+        --c-text: #3a2a1e;
+        --c-text-sub: #6e5a4a;
+        --c-text-faint: #9c8875;
+        --c-primary: #c2410c;
+        --c-primary-hover: #a8360a;
+        --c-primary-soft: #fde6d4;
+        --c-on-primary: #ffffff;
+        --c-done: #2e7d46;
+        --c-done-soft: #e2f2e6;
+        --c-lock: #4f5d75;
+        --c-lock-soft: #e6e9ef;
+        --c-danger: #b42318;
+        --c-danger-soft: #fde8e6;
+        --c-focus: #e07b39;
+        --c-backdrop: rgba(58, 42, 30, 0.45);
+
+        --font: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo",
+          sans-serif;
+        --fs-xs: 12px;
+        --fs-sm: 13px;
+        --fs-md: 15px;
+        --fs-lg: 17px;
+        --fs-xl: 20px;
+        --fs-hero: 28px;
+
+        --sp-1: 4px;
+        --sp-2: 8px;
+        --sp-3: 12px;
+        --sp-4: 16px;
+        --sp-5: 20px;
+        --sp-6: 24px;
+        --sp-8: 32px;
+
+        --r-sm: 8px;
+        --r-md: 12px;
+        --r-lg: 18px;
+        --r-pill: 999px;
+
+        --shadow-1: 0 1px 2px rgba(58, 42, 30, 0.06),
+          0 1px 1px rgba(58, 42, 30, 0.04);
+        --shadow-2: 0 6px 24px rgba(58, 42, 30, 0.16);
+
+        --tap: 44px;
+        --header-h: 52px;
+        --tabbar-h: 64px;
+        --content-w: 560px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        font-family: var(--font);
+        font-size: var(--fs-md);
+        line-height: 1.6;
+        color: var(--c-text);
+        background: var(--c-bg);
+        -webkit-text-size-adjust: 100%;
+        padding-bottom: calc(
+          var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-4)
+        );
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :focus-visible {
+        outline: 3px solid var(--c-focus);
+        outline-offset: 2px;
+      }
+      .svg-icon {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        display: block;
+      }
+
+      /* レイアウト */
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: var(--header-h);
+        background: var(--c-bg);
+        border-bottom: 1px solid var(--c-border);
+      }
+      .app-header__inner {
+        max-width: var(--content-w);
+        height: 100%;
+        margin: 0 auto;
+        padding: 0 var(--sp-4);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+      }
+      .app-header__title {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+        font-size: var(--fs-lg);
+        font-weight: 700;
+      }
+      .app-header__title .svg-icon {
+        color: var(--c-primary);
+        width: 24px;
+        height: 24px;
+      }
+      .app-header__date {
+        font-size: var(--fs-sm);
+        color: var(--c-text-sub);
+        font-weight: 600;
+      }
+
+      .page {
+        max-width: var(--content-w);
+        margin: 0 auto;
+        padding: var(--sp-4);
+      }
+      .tab-panel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-4);
+      }
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        flex-wrap: wrap;
+      }
+      .section-title {
+        font-size: var(--fs-lg);
+        font-weight: 700;
+      }
+      .section-title small {
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        color: var(--c-text-sub);
+        margin-left: var(--sp-2);
+      }
+      .note {
+        font-size: var(--fs-sm);
+        color: var(--c-text-sub);
+      }
+      .meta {
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+      }
+      .count {
+        font-size: var(--fs-sm);
+        color: var(--c-text-sub);
+        font-weight: 600;
+      }
+      .count strong {
+        color: var(--c-text);
+        font-size: var(--fs-md);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+        flex-wrap: wrap;
+      }
+
+      /* タブバー */
+      .tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        background: var(--c-surface);
+        border-top: 1px solid var(--c-border);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .tabbar__inner {
+        max-width: var(--content-w);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .tabbar__btn {
+        height: var(--tabbar-h);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        color: var(--c-text-sub);
+        position: relative;
+      }
+      .tabbar__btn .svg-icon {
+        width: 24px;
+        height: 24px;
+      }
+      .tabbar__btn:hover {
+        color: var(--c-text);
+      }
+      .tabbar__btn[aria-selected="true"] {
+        color: var(--c-primary);
+      }
+      .tabbar__btn[aria-selected="true"]::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 28%;
+        right: 28%;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+        background: var(--c-primary);
+      }
+
+      /* ボタン */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sp-2);
+        min-height: var(--tap);
+        padding: 0 var(--sp-4);
+        border-radius: var(--r-md);
+        border: 1px solid transparent;
+        font-size: var(--fs-md);
+        font-weight: 700;
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s, border-color 0.15s, transform 0.08s;
+      }
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+      .btn-primary {
+        background: var(--c-primary);
+        color: var(--c-on-primary);
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--c-primary-hover);
+      }
+      .btn-secondary {
+        background: var(--c-surface);
+        color: var(--c-text);
+        border-color: var(--c-border-strong);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--c-surface-2);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--c-primary);
+        padding: 0 var(--sp-2);
+      }
+      .btn-ghost:hover:not(:disabled) {
+        background: var(--c-primary-soft);
+      }
+      .btn-danger {
+        background: var(--c-surface);
+        color: var(--c-danger);
+        border-color: var(--c-danger);
+      }
+      .btn-danger:hover:not(:disabled) {
+        background: var(--c-danger-soft);
+      }
+      .btn-danger-fill {
+        background: var(--c-danger);
+        color: #fff;
+      }
+      .btn-sm {
+        min-height: 36px;
+        padding: 0 var(--sp-3);
+        font-size: var(--fs-sm);
+        border-radius: var(--r-sm);
+      }
+      .btn-lg {
+        min-height: 56px;
+        padding: 0 var(--sp-6);
+        font-size: var(--fs-lg);
+        border-radius: var(--r-lg);
+      }
+      .btn-block {
+        display: flex;
+        width: 100%;
+      }
+
+      .icon-btn {
+        width: var(--tap);
+        height: var(--tap);
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--r-md);
+        border: 1px solid var(--c-border);
+        background: var(--c-surface);
+        color: var(--c-text-sub);
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+      }
+      .icon-btn:hover:not(:disabled) {
+        background: var(--c-surface-2);
+        color: var(--c-text);
+      }
+      .icon-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .icon-btn.is-lock[aria-pressed="true"] {
+        background: var(--c-lock);
+        border-color: var(--c-lock);
+        color: #fff;
+      }
+      .icon-btn.is-done[aria-pressed="true"] {
+        background: var(--c-done);
+        border-color: var(--c-done);
+        color: #fff;
+      }
+      .icon-btn--plain {
+        border-color: transparent;
+        background: transparent;
+      }
+
+      /* 食材チップ */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-1) var(--sp-2);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sp-1);
+        padding: 2px var(--sp-2);
+        border-radius: var(--r-pill);
+        background: var(--c-surface-2);
+        color: var(--c-text-sub);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        line-height: 1.6;
+      }
+      .chip-remove {
+        width: 20px;
+        height: 20px;
+        margin-right: -4px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      .chip-remove:hover {
+        background: var(--c-border);
+      }
+      .chip-remove .svg-icon {
+        width: 14px;
+        height: 14px;
+      }
+      .chip--lg {
+        font-size: var(--fs-sm);
+        padding: var(--sp-1) var(--sp-3);
+      }
+
+      .chip-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sp-2);
+        min-height: 40px;
+        padding: 0 var(--sp-3);
+        border-radius: var(--r-pill);
+        border: 1px solid var(--c-border-strong);
+        background: var(--c-surface);
+        color: var(--c-text);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      .chip-toggle:hover {
+        background: var(--c-surface-2);
+      }
+      .chip-toggle__n {
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+        font-variant-numeric: tabular-nums;
+      }
+      .chip-toggle[aria-pressed="true"] {
+        background: var(--c-primary);
+        border-color: var(--c-primary);
+        color: var(--c-on-primary);
+      }
+      .chip-toggle[aria-pressed="true"] .chip-toggle__n {
+        color: var(--c-on-primary);
+        opacity: 0.85;
+      }
+
+      /* 献立の7枠 */
+      .day-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+      .day-slot {
+        display: grid;
+        grid-template-columns: 48px 1fr auto;
+        align-items: center;
+        gap: var(--sp-3);
+        min-height: 64px;
+        padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--r-md);
+        box-shadow: var(--shadow-1);
+      }
+      .day-slot__date {
+        text-align: center;
+        line-height: 1.2;
+      }
+      .day-slot__dow {
+        display: block;
+        font-size: var(--fs-lg);
+        font-weight: 700;
+      }
+      .day-slot__md {
+        display: block;
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+      }
+      .day-slot__body {
+        min-width: 0;
+      }
+      .day-slot__name {
+        font-size: var(--fs-md);
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .day-slot__sub {
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .day-slot__actions {
+        display: flex;
+        gap: var(--sp-1);
+      }
+      .day-slot.is-empty .day-slot__name {
+        color: var(--c-text-faint);
+        font-weight: 600;
+      }
+      .day-slot.is-today {
+        border: 2px solid var(--c-primary);
+        background: #fffcf7;
+      }
+      .day-slot.is-today .day-slot__dow {
+        color: var(--c-primary);
+      }
+      .day-slot.is-locked {
+        border-left: 4px solid var(--c-lock);
+      }
+      .day-slot.is-done {
+        background: var(--c-done-soft);
+        border-color: #b9dcc3;
+      }
+      .day-slot.is-done .day-slot__name::after {
+        content: " 作った";
+        font-size: var(--fs-xs);
+        color: var(--c-done);
+        font-weight: 700;
+      }
+      .day-slot.is-sat .day-slot__dow {
+        color: #2f5e9e;
+      }
+      .day-slot.is-sun .day-slot__dow {
+        color: var(--c-danger);
+      }
+      .day-slot.is-spinning .day-slot__name {
+        color: var(--c-primary);
+      }
+
+      /* ルーレット */
+      .roulette-text {
+        display: inline-block;
+      }
+      .day-slot__name .roulette-text {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: top;
+      }
+      .is-spinning .roulette-text,
+      .roulette-text.is-spinning {
+        filter: blur(0.4px);
+        opacity: 0.85;
+      }
+      .roulette-text.is-landed {
+        animation: mr-land 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      @keyframes mr-land {
+        0% {
+          transform: scale(0.8);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .roulette-stage {
+        position: relative;
+        text-align: center;
+        padding: var(--sp-6) var(--sp-4) var(--sp-5);
+        border-radius: var(--r-lg);
+        background: var(--c-surface);
+        border: 2px dashed var(--c-border-strong);
+      }
+      .roulette-stage::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 10px solid transparent;
+        border-top: 12px solid var(--c-primary);
+        border-bottom: 0;
+      }
+      .roulette-stage__label {
+        font-size: var(--fs-sm);
+        font-weight: 700;
+        color: var(--c-primary);
+        letter-spacing: 0.1em;
+      }
+      .roulette-stage__name {
+        font-size: var(--fs-hero);
+        font-weight: 800;
+        line-height: 1.3;
+        margin: var(--sp-2) 0;
+        min-height: 1.3em;
+        overflow-wrap: anywhere;
+      }
+      .roulette-stage__sub {
+        font-size: var(--fs-sm);
+        color: var(--c-text-sub);
+      }
+      .roulette-stage.is-idle .roulette-stage__name {
+        color: var(--c-text-faint);
+        font-size: var(--fs-xl);
+        font-weight: 700;
+      }
+      .roulette-stage.is-result {
+        border-style: solid;
+        border-color: var(--c-primary);
+        background: #fffcf7;
+      }
+
+      /* 料理の一覧 */
+      .card {
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--r-md);
+      }
+      .dish-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--r-md);
+        overflow: hidden;
+      }
+      .dish-row {
+        border-top: 1px solid var(--c-border);
+      }
+      .dish-row:first-child {
+        border-top: 0;
+      }
+      .dish-row__btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--sp-3) var(--sp-4);
+        background: none;
+        border: 0;
+        text-align: left;
+        cursor: pointer;
+      }
+      button.dish-row__btn:hover:not(:disabled) {
+        background: var(--c-surface-2);
+      }
+      .dish-row__main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-1);
+      }
+      .dish-row__name {
+        font-weight: 700;
+      }
+      .dish-row__chev {
+        color: var(--c-text-faint);
+      }
+      .ago {
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+        white-space: nowrap;
+      }
+      .ago.is-old {
+        color: var(--c-primary);
+        font-weight: 700;
+      }
+      .ago.is-none {
+        color: var(--c-text-faint);
+      }
+
+      /* 空の状態 */
+      .empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--sp-8) var(--sp-4);
+        text-align: center;
+        color: var(--c-text-sub);
+        border: 2px dashed var(--c-border);
+        border-radius: var(--r-lg);
+      }
+      .empty .svg-icon {
+        width: 40px;
+        height: 40px;
+        color: var(--c-border-strong);
+      }
+
+      /* 入力欄 */
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-1);
+      }
+      .field__label {
+        font-size: var(--fs-sm);
+        font-weight: 700;
+      }
+      .field__label .req {
+        color: var(--c-danger);
+        font-size: var(--fs-xs);
+        margin-left: var(--sp-1);
+      }
+      .field__hint {
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+      }
+      .field__error {
+        font-size: var(--fs-sm);
+        color: var(--c-danger);
+        font-weight: 600;
+      }
+      .input {
+        width: 100%;
+        min-height: var(--tap);
+        padding: 0 var(--sp-3);
+        border: 1px solid var(--c-border-strong);
+        border-radius: var(--r-sm);
+        background: var(--c-surface);
+        font-size: 16px;
+      }
+      .input:hover {
+        border-color: var(--c-text-faint);
+      }
+      .input:focus {
+        outline: none;
+        border-color: var(--c-primary);
+        box-shadow: 0 0 0 3px var(--c-primary-soft);
+      }
+      .input:disabled {
+        background: var(--c-surface-2);
+        color: var(--c-text-faint);
+      }
+      .field.is-invalid .input,
+      .input.is-invalid {
+        border-color: var(--c-danger);
+        box-shadow: 0 0 0 3px var(--c-danger-soft);
+      }
+      .input-row {
+        display: flex;
+        gap: var(--sp-2);
+      }
+      .input-row .input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .suggest {
+        list-style: none;
+        margin: var(--sp-1) 0 0;
+        padding: var(--sp-1);
+        background: var(--c-surface);
+        border: 1px solid var(--c-border-strong);
+        border-radius: var(--r-sm);
+        box-shadow: var(--shadow-2);
+        max-height: 180px;
+        overflow-y: auto;
+      }
+      .suggest__item {
+        display: block;
+        width: 100%;
+        min-height: 40px;
+        padding: 0 var(--sp-3);
+        text-align: left;
+        background: none;
+        border: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .suggest__item:hover,
+      .suggest__item.is-active {
+        background: var(--c-primary-soft);
+      }
+
+      /* 下から出るシート */
+      .sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .sheet__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--c-backdrop);
+        animation: mr-fade 0.2s;
+      }
+      .sheet__panel {
+        position: relative;
+        width: 100%;
+        max-width: var(--content-w);
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--c-bg);
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+        box-shadow: var(--shadow-2);
+        animation: mr-up 0.25s ease-out;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .sheet__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--sp-3) var(--sp-2) var(--sp-2) var(--sp-4);
+      }
+      .sheet__title {
+        font-size: var(--fs-lg);
+        font-weight: 700;
+      }
+      .sheet__body {
+        padding: var(--sp-2) var(--sp-4) var(--sp-4);
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-5);
+      }
+      .sheet__foot {
+        display: flex;
+        gap: var(--sp-2);
+        padding: var(--sp-3) var(--sp-4) var(--sp-4);
+        border-top: 1px solid var(--c-border);
+      }
+      .sheet__foot .btn-primary {
+        flex: 1;
+      }
+      @keyframes mr-up {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: none;
+        }
+      }
+      @keyframes mr-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* 曜日を選ぶ */
+      .day-picker {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--sp-2);
+      }
+      .day-picker__btn {
+        min-height: 64px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        border: 1px solid var(--c-border-strong);
+        border-radius: var(--r-md);
+        background: var(--c-surface);
+        cursor: pointer;
+        line-height: 1.2;
+      }
+      .day-picker__btn strong {
+        font-size: var(--fs-lg);
+      }
+      .day-picker__btn span {
+        font-size: var(--fs-xs);
+        color: var(--c-text-sub);
+        max-width: 100%;
+        padding: 0 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .day-picker__btn:hover:not(:disabled) {
+        border-color: var(--c-primary);
+        background: var(--c-primary-soft);
+      }
+      .day-picker__btn.is-today {
+        border: 2px solid var(--c-primary);
+      }
+      .day-picker__btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* 確認ダイアログ */
+      .dialog {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--sp-6);
+      }
+      .dialog__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--c-backdrop);
+        animation: mr-fade 0.15s;
+      }
+      .dialog__panel {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        background: var(--c-surface);
+        border-radius: var(--r-lg);
+        box-shadow: var(--shadow-2);
+        padding: var(--sp-6) var(--sp-5) var(--sp-4);
+      }
+      .dialog__msg {
+        font-size: var(--fs-lg);
+        font-weight: 700;
+        margin-bottom: var(--sp-2);
+      }
+      .dialog__sub {
+        font-size: var(--fs-sm);
+        color: var(--c-text-sub);
+        margin-bottom: var(--sp-5);
+      }
+      .dialog__actions {
+        display: flex;
+        gap: var(--sp-2);
+      }
+      .dialog__actions .btn {
+        flex: 1;
+      }
+
+      /* 通知 */
+      .toast-area {
+        position: fixed;
+        left: 0;
+        right: 0;
+        z-index: 70;
+        bottom: calc(
+          var(--tabbar-h) + env(safe-area-inset-bottom) + var(--sp-3)
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--sp-2);
+        padding: 0 var(--sp-4);
+        pointer-events: none;
+      }
+      .toast {
+        pointer-events: auto;
+        width: 100%;
+        max-width: calc(var(--content-w) - 2 * var(--sp-4));
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+        background: var(--c-text);
+        color: #fff;
+        border-radius: var(--r-md);
+        box-shadow: var(--shadow-2);
+        font-size: var(--fs-sm);
+        animation: mr-toast 0.2s ease-out;
+      }
+      .toast__msg {
+        flex: 1;
+      }
+      .toast__action {
+        background: none;
+        border: 0;
+        color: #ffc49b;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 36px;
+        padding: 0 var(--sp-2);
+        white-space: nowrap;
+      }
+      .toast.is-error {
+        background: var(--c-danger);
+      }
+      .toast.is-error .toast__action {
+        color: #fff;
+      }
+      .toast.is-leaving {
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      @keyframes mr-toast {
+        from {
+          transform: translateY(8px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* ===== 画面ごとの追加 ===== */
+      .stack > * + * {
+        margin-top: 12px;
+      }
+      .block {
+        margin-top: 16px;
+      }
+      .backup {
+        padding: var(--sp-4);
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+      .danger-zone {
+        margin-top: var(--sp-4);
+        display: flex;
+        justify-content: flex-end;
+      }
+      /* 献立の枠の料理名を押して料理を選ぶ(A18) */
+      .day-slot__pick {
+        display: block;
+        width: 100%;
+        min-height: var(--tap);
+        padding: 0;
+        margin: 0;
+        background: none;
+        border: 0;
+        border-radius: var(--r-sm);
+        text-align: left;
+        cursor: pointer;
+      }
+      .day-slot__pick:disabled {
+        cursor: default;
+      }
+      .day-slot__pick .day-slot__name,
+      .day-slot__pick .day-slot__sub {
+        display: block;
+      }
+      .day-slot__pick .day-slot__name {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .day-slot__pick .day-slot__name .roulette-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .day-slot__chev {
+        display: inline-flex;
+        color: var(--c-text-faint);
+      }
+      .day-slot__chev .svg-icon {
+        width: 16px;
+        height: 16px;
+      }
+      .day-slot__hint {
+        color: var(--c-text-faint);
+      }
+      /* 料理を選ぶシート(A18) */
+      .dish-row__btn:disabled {
+        cursor: not-allowed;
+      }
+      .dish-row__btn:disabled .dish-row__main {
+        opacity: 0.6;
+      }
+      .pick-status {
+        font-size: var(--fs-xs);
+        font-weight: 700;
+        color: var(--c-text-sub);
+      }
+      .pick-status.is-move {
+        color: var(--c-primary);
+      }
+      .pick-status.is-locked {
+        color: var(--c-lock);
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <!-- 献立 -->
+      <section class="tab-panel" data-tab="menu">
+        <div class="section-head">
+          <h2 class="section-title">
+            今週の献立<small id="week-range"></small>
+          </h2>
+        </div>
+        <div class="stack">
+          <button
+            type="button"
+            class="btn btn-primary btn-lg btn-block"
+            id="spin-week"
+          ></button>
+          <p class="note" id="menu-note">
+            最近作っていない料理ほど出やすくなります
+          </p>
+          <div id="menu-goto" hidden>
+            <button type="button" class="btn btn-secondary" data-goto-dishes>
+              料理リストへ
+            </button>
+          </div>
+        </div>
+        <ul class="day-list block" id="menu-list"></ul>
+      </section>
+
+      <!-- 食材ルーレット -->
+      <section class="tab-panel" data-tab="ingredient" hidden>
+        <div class="section-head">
+          <h2 class="section-title">食材を選ぶ</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="ing-clear">
+            選択をクリア
+          </button>
+        </div>
+        <div class="chips" id="ing-chips"></div>
+        <div class="stack" id="ing-empty" hidden>
+          <p class="note">料理リストで料理を登録すると、食材がここに並びます</p>
+          <div>
+            <button type="button" class="btn btn-secondary" data-goto-dishes>
+              料理リストへ
+            </button>
+          </div>
+        </div>
+
+        <div class="roulette-stage is-idle block" id="stage" aria-live="polite">
+          <p class="roulette-stage__label">今日はこれ</p>
+          <p class="roulette-stage__name">
+            <span class="roulette-text">回すと決まります</span>
+          </p>
+          <p class="roulette-stage__sub"></p>
+        </div>
+        <div class="stack block">
+          <button
+            type="button"
+            class="btn btn-primary btn-lg btn-block"
+            id="spin-one"
+          ></button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-block"
+            id="place-open"
+            hidden
+          ></button>
+        </div>
+
+        <div class="section-head block">
+          <h2 class="section-title">候補の料理</h2>
+          <span class="count" id="cand-count"></span>
+        </div>
+        <p class="note" id="cand-hint">
+          食材を選ぶと、その食材を使う料理だけで回せます
+        </p>
+        <ul class="dish-list" id="cand-list"></ul>
+      </section>
+
+      <!-- 料理リスト -->
+      <section class="tab-panel" data-tab="dishes" hidden>
+        <div class="section-head">
+          <h2 class="section-title">
+            料理リスト<small id="dish-count"></small>
+          </h2>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            id="dish-add"
+          ></button>
+        </div>
+        <ul class="dish-list" id="dish-list"></ul>
+        <div id="dish-empty" hidden></div>
+
+        <section class="card backup block" aria-labelledby="backup-title">
+          <h2 class="section-title" id="backup-title">バックアップ</h2>
+          <p class="note">
+            機種変更やデータ消去に備えて、ときどき書き出してください
+          </p>
+          <p class="meta" id="backup-last"></p>
+          <div class="row">
+            <button type="button" class="btn btn-secondary" id="export-btn">
+              書き出し
+            </button>
+            <button type="button" class="btn btn-secondary" id="import-btn">
+              読み込み
+            </button>
+          </div>
+          <input
+            type="file"
+            id="import-file"
+            accept=".json,application/json"
+            hidden
+            aria-label="バックアップのファイルを選ぶ"
+          />
+        </section>
+        <div class="danger-zone">
+          <button type="button" class="btn btn-danger btn-sm" id="delete-all">
+            すべての料理を削除
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 料理の追加・編集シート -->
+    <div class="sheet" id="dish-sheet" hidden>
+      <div class="sheet__backdrop" data-sheet-close></div>
+      <div
+        class="sheet__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dish-sheet-title"
+      >
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="dish-sheet-title">料理を追加</h2>
+          <button
+            type="button"
+            class="icon-btn icon-btn--plain"
+            data-sheet-close
+            aria-label="閉じる"
+          ></button>
+        </div>
+        <div class="sheet__body">
+          <div class="field" id="fld-name">
+            <label class="field__label" for="f-name"
+              >料理名<span class="req">必須</span></label
+            >
+            <input
+              id="f-name"
+              class="input"
+              type="text"
+              autocomplete="off"
+              maxlength="40"
+              aria-describedby="f-name-err"
+            />
+            <p class="field__error" id="f-name-err" hidden></p>
+          </div>
+          <div class="field" id="fld-ing">
+            <label class="field__label" for="f-ing"
+              >食材<span class="req">必須</span></label
+            >
+            <div class="chips" id="f-chips"></div>
+            <div class="input-row">
+              <input
+                id="f-ing"
+                class="input"
+                type="text"
+                autocomplete="off"
+                maxlength="20"
+                placeholder="例: キャベツ"
+                aria-describedby="f-ing-limit f-ing-err"
+              />
+              <button type="button" class="btn btn-secondary" id="f-ing-add">
+                追加
+              </button>
+            </div>
+            <ul class="suggest" id="f-suggest" hidden></ul>
+            <p class="field__hint" id="f-ing-limit" hidden>
+              食材は20個までです
+            </p>
+            <p class="field__error" id="f-ing-err" hidden></p>
+          </div>
+          <div class="field" id="fld-date">
+            <label class="field__label" for="f-date">最後に作った日</label>
+            <input
+              id="f-date"
+              class="input"
+              type="date"
+              aria-describedby="f-date-hint f-date-err"
+            />
+            <p class="field__hint" id="f-date-hint">
+              空欄なら「未記録」になります
+            </p>
+            <p class="field__error" id="f-date-err" hidden></p>
+          </div>
+        </div>
+        <div class="sheet__foot">
+          <button type="button" class="btn btn-danger" id="f-delete"></button>
+          <button type="button" class="btn btn-primary" id="f-save">
+            保存
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 献立に入れる曜日シート -->
+    <div class="sheet" id="place-sheet" hidden>
+      <div class="sheet__backdrop" data-sheet-close></div>
+      <div
+        class="sheet__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="place-sheet-title"
+      >
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="place-sheet-title">
+            どの日に入れますか
+          </h2>
+          <button
+            type="button"
+            class="icon-btn icon-btn--plain"
+            data-sheet-close
+            aria-label="閉じる"
+          ></button>
+        </div>
+        <div class="sheet__body">
+          <div class="day-picker" id="place-picker"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 献立の枠に入れる料理を選ぶシート(A18) -->
+    <div class="sheet" id="pick-sheet" hidden>
+      <div class="sheet__backdrop" data-sheet-close></div>
+      <div
+        class="sheet__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pick-sheet-title"
+      >
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="pick-sheet-title" tabindex="-1">
+            料理を選ぶ
+          </h2>
+          <button
+            type="button"
+            class="icon-btn icon-btn--plain"
+            data-sheet-close
+            aria-label="閉じる"
+          ></button>
+        </div>
+        <div class="sheet__body">
+          <div class="field" id="pick-search-field">
+            <label class="field__label" for="pick-search"
+              >料理名・食材で探す</label
+            >
+            <input
+              id="pick-search"
+              class="input"
+              type="search"
+              autocomplete="off"
+              maxlength="20"
+              placeholder="例: キャベツ"
+            />
+          </div>
+          <div id="pick-results" aria-live="polite"></div>
+        </div>
+        <div class="sheet__foot" id="pick-foot" hidden>
+          <button
+            type="button"
+            class="btn btn-secondary btn-block"
+            id="pick-clear"
+          >
+            この日を未定に戻す
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* =====================================================================
+       食材の読み
+       最初から入っている料理はない(初めて開いたときは料理0品で始まる)。
+       ===================================================================== */
+        // 食材の並び(同じ件数のとき)に使う読み。ない食材は名前そのもので比べる
+        var YOMI = {
+          キャベツ: "きゃべつ",
+          玉ねぎ: "たまねぎ",
+          鶏もも肉: "とりももにく",
+          豚こま肉: "ぶたこまにく",
+          卵: "たまご",
+          にんじん: "にんじん",
+          じゃがいも: "じゃがいも",
+          長ねぎ: "ながねぎ",
+          豚ひき肉: "ぶたひきにく",
+          大根: "だいこん",
+          豚バラ肉: "ぶたばらにく",
+          うどん: "うどん",
+          さば: "さば",
+          鮭: "さけ",
+          豆腐: "とうふ",
+          なす: "なす",
+          にら: "にら",
+          白菜: "はくさい",
+          パスタ: "ぱすた",
+          ピーマン: "ぴーまん",
+          ぶり: "ぶり",
+          ベーコン: "べーこん",
+          ほうれん草: "ほうれんそう",
+          もやし: "もやし",
+        };
+
+        var STORAGE_KEY = "menu-roulette-v1";
+        var BROKEN_KEY = "menu-roulette-broken";
+        var MAX_DISHES = 500;
+        var MAX_NAME = 40;
+        var MAX_ING = 20;
+        var MAX_ING_NAME = 20;
+        var MAX_WEIGHT = 30;
+        var MAX_IMPORT_BYTES = 1024 * 1024;
+        var DOW = ["日", "月", "火", "水", "木", "金", "土"];
+
+        var state = null; // 端末に保存するデータ(この変数を正とする)
+        var menuBusy = false; // 献立の演出中
+        var ingBusy = false; // 食材ルーレットの演出中
+
+        /* =====================================================================
+       日付(すべて 'YYYY-MM-DD'。端末の現地時刻の年月日)
+       ===================================================================== */
+        function pad2(n) {
+          return (n < 10 ? "0" : "") + n;
+        }
+        function toUTC(iso) {
+          var p = iso.split("-");
+          return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+        }
+        function fromUTC(ms) {
+          var d = new Date(ms);
+          return (
+            d.getUTCFullYear() +
+            "-" +
+            pad2(d.getUTCMonth() + 1) +
+            "-" +
+            pad2(d.getUTCDate())
+          );
+        }
+        function addDays(iso, n) {
+          return fromUTC(toUTC(iso) + n * 86400000);
+        }
+        function isISODate(s) {
+          if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s))
+            return false;
+          return fromUTC(toUTC(s)) === s;
+        }
+        function todayISO() {
+          var d = new Date();
+          return (
+            d.getFullYear() +
+            "-" +
+            pad2(d.getMonth() + 1) +
+            "-" +
+            pad2(d.getDate())
+          );
+        }
+        function mondayOf(iso) {
+          var day = new Date(toUTC(iso)).getUTCDay();
+          return addDays(iso, -((day + 6) % 7));
+        }
+        function weekDates() {
+          var out = [];
+          for (var i = 0; i < 7; i++) out.push(addDays(state.weekStart, i));
+          return out;
+        }
+        function dow(iso) {
+          return DOW[new Date(toUTC(iso)).getUTCDay()];
+        }
+        function fmtDate(iso) {
+          if (!iso) return "未記録";
+          var p = iso.split("-");
+          return p[1] + "/" + p[2] + "(" + dow(iso) + ")";
+        }
+        function daysAgo(iso) {
+          if (!iso) return null;
+          return Math.round((toUTC(todayISO()) - toUTC(iso)) / 86400000);
+        }
+        function agoLabel(iso) {
+          var n = daysAgo(iso);
+          if (n === null) return "未記録";
+          if (n === 0) return "今日";
+          return n + "日前";
+        }
+
+        var shownToday = null;
+        var pendingCheck = false;
+        // 今日を計算し直し、週が変わっていれば献立を未定から始める(A2、A3)
+        function checkDay() {
+          if (menuBusy || ingBusy) {
+            pendingCheck = true;
+            return false;
+          }
+          pendingCheck = false;
+          var t = todayISO();
+          var mon = mondayOf(t);
+          var weekChanged = false;
+          if (state.weekStart !== mon) {
+            state.weekStart = mon;
+            state.week = emptyWeek();
+            saveState();
+            weekChanged = true;
+          }
+          if (weekChanged || t !== shownToday) {
+            shownToday = t;
+            changed();
+          }
+          if (weekChanged) toast("新しい週になりました");
+          return weekChanged;
+        }
+
+        /* =====================================================================
+       保存(localStorage の1キー)
+       ===================================================================== */
+        function emptySlot() {
+          return {
+            dishId: null,
+            locked: false,
+            done: false,
+            doneBackup: null,
+            doneSetTo: null,
+          };
+        }
+        function emptyWeek() {
+          var w = [];
+          for (var i = 0; i < 7; i++) w.push(emptySlot());
+          return w;
+        }
+        function idNum(id) {
+          return parseInt(id.slice(1), 10);
+        }
+        function calcNextId(dishes) {
+          var max = 0;
+          dishes.forEach(function (d) {
+            max = Math.max(max, idNum(d.id));
+          });
+          return max + 1;
+        }
+        function emptyState() {
+          return {
+            version: 1,
+            dishes: [],
+            nextId: 1,
+            weekStart: mondayOf(todayISO()),
+            week: emptyWeek(),
+            lastExport: null,
+          };
+        }
+
+        function isPlainObject(v) {
+          return v !== null && typeof v === "object" && !Array.isArray(v);
+        }
+
+        // 料理の配列を検証する。正しければ新しい配列、正しくなければ null
+        function checkDishes(arr, rejectFuture) {
+          if (!Array.isArray(arr) || arr.length > MAX_DISHES) return null;
+          var ids = {},
+            names = {},
+            out = [];
+          var today = todayISO();
+          for (var i = 0; i < arr.length; i++) {
+            var d = arr[i];
+            if (!isPlainObject(d)) return null;
+            if (
+              typeof d.id !== "string" ||
+              !/^d[1-9]\d{0,8}$/.test(d.id) ||
+              ids[d.id]
+            )
+              return null;
+            if (typeof d.name !== "string") return null;
+            var name = d.name.trim();
+            if (!name || name.length > MAX_NAME || names["$" + name])
+              return null;
+            if (
+              !Array.isArray(d.ingredients) ||
+              !d.ingredients.length ||
+              d.ingredients.length > MAX_ING
+            )
+              return null;
+            var ings = [],
+              seen = {};
+            for (var k = 0; k < d.ingredients.length; k++) {
+              var g = d.ingredients[k];
+              if (typeof g !== "string") return null;
+              g = g.trim();
+              if (!g || g.length > MAX_ING_NAME || seen["$" + g]) return null;
+              seen["$" + g] = true;
+              ings.push(g);
+            }
+            if (d.lastMade !== null && !isISODate(d.lastMade)) return null;
+            if (rejectFuture && d.lastMade && d.lastMade > today) return null;
+            ids[d.id] = true;
+            names["$" + name] = true;
+            out.push({
+              id: d.id,
+              name: name,
+              ingredients: ings,
+              lastMade: d.lastMade,
+            });
+          }
+          return out;
+        }
+
+        // 献立の部分を検証する。正しければ新しい配列、正しくなければ null
+        function checkWeek(weekStart, week, dishes) {
+          if (!isISODate(weekStart) || mondayOf(weekStart) !== weekStart)
+            return null;
+          if (!Array.isArray(week) || week.length !== 7) return null;
+          var exists = {},
+            used = {},
+            out = [];
+          dishes.forEach(function (d) {
+            exists[d.id] = true;
+          });
+          for (var i = 0; i < 7; i++) {
+            var s = week[i];
+            if (!isPlainObject(s)) return null;
+            if (
+              s.dishId !== null &&
+              (typeof s.dishId !== "string" ||
+                !exists[s.dishId] ||
+                used[s.dishId])
+            )
+              return null;
+            if (typeof s.locked !== "boolean" || typeof s.done !== "boolean")
+              return null;
+            if (s.doneBackup !== null && !isISODate(s.doneBackup)) return null;
+            if (s.doneSetTo !== null && !isISODate(s.doneSetTo)) return null;
+            if (s.done && (!s.locked || s.dishId === null)) return null;
+            if (s.locked && s.dishId === null) return null;
+            if (s.dishId) used[s.dishId] = true;
+            out.push({
+              dishId: s.dishId,
+              locked: s.locked,
+              done: s.done,
+              doneBackup: s.doneBackup,
+              doneSetTo: s.doneSetTo,
+            });
+          }
+          return out;
+        }
+
+        // 保存データの文字列を state の形にする。壊れていれば null
+        function parseSaved(raw) {
+          var obj;
+          try {
+            obj = JSON.parse(raw);
+          } catch (e) {
+            return null;
+          }
+          if (!isPlainObject(obj) || obj.version !== 1) return null;
+          var dishes = checkDishes(obj.dishes, false);
+          if (!dishes) return null;
+          var week = checkWeek(obj.weekStart, obj.week, dishes);
+          var weekStart = obj.weekStart;
+          if (!week) {
+            week = emptyWeek();
+            weekStart = mondayOf(todayISO());
+          }
+          var minNext = calcNextId(dishes);
+          var nextId =
+            typeof obj.nextId === "number" &&
+            Math.floor(obj.nextId) === obj.nextId &&
+            obj.nextId >= minNext
+              ? obj.nextId
+              : minNext;
+          return {
+            version: 1,
+            dishes: dishes,
+            nextId: nextId,
+            weekStart: weekStart,
+            week: week,
+            lastExport: isISODate(obj.lastExport) ? obj.lastExport : null,
+          };
+        }
+
+        function readStorage() {
+          try {
+            return window.localStorage.getItem(STORAGE_KEY);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function loadState() {
+          var raw = readStorage();
+          if (raw === null) {
+            state = emptyState();
+            saveState();
+            return;
+          }
+          var parsed = parseSaved(raw);
+          if (parsed) {
+            state = parsed;
+            return;
+          }
+          try {
+            window.localStorage.setItem(BROKEN_KEY, raw);
+          } catch (e) {
+            /* 退避できなくても続ける */
+          }
+          state = emptyState();
+          saveState();
+          toast(
+            "保存データを読めなかったため、空の状態で開きました。バックアップがあれば料理リストの「読み込み」で戻せます",
+            { type: "error", duration: 8000 }
+          );
+        }
+
+        var saveWarned = false;
+        var lastSaveFailed = false;
+        function saveState() {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            lastSaveFailed = false;
+            return true;
+          } catch (e) {
+            lastSaveFailed = true;
+            if (!saveWarned) {
+              saveWarned = true;
+              toast("この端末ではデータを保存できません。閉じると消えます", {
+                type: "error",
+                duration: 6000,
+              });
+            }
+            return false;
+          }
+        }
+
+        function requestPersist() {
+          try {
+            if (navigator.storage && navigator.storage.persist) {
+              navigator.storage.persist().catch(function () {});
+            }
+          } catch (e) {
+            /* 使えなければ何もしない */
+          }
+        }
+
+        // ほかのタブで保存されたら読み直す(A15)
+        var pendingReload = false;
+        function reloadFromStorage() {
+          if (menuBusy || ingBusy) {
+            pendingReload = true;
+            return;
+          }
+          pendingReload = false;
+          var raw = readStorage();
+          if (raw === null) return;
+          var parsed = parseSaved(raw);
+          if (!parsed) return;
+          state = parsed;
+          if (!checkDay()) changed();
+        }
+        function afterBusy() {
+          if (menuBusy || ingBusy) return;
+          if (pendingReload) reloadFromStorage();
+          if (pendingCheck) checkDay();
+        }
+
+        /* =====================================================================
+       データの操作(画面はここの関数だけで state を変える)
+       ===================================================================== */
+        function commit() {
+          saveState();
+          changed();
+        }
+
+        function getDish(id) {
+          if (!id) return null;
+          for (var i = 0; i < state.dishes.length; i++)
+            if (state.dishes[i].id === id) return state.dishes[i];
+          return null;
+        }
+
+        function normalizeIngredient(text) {
+          var t = String(text == null ? "" : text).trim();
+          return t ? t : null;
+        }
+
+        function normalizeIngredientList(list) {
+          var out = [];
+          (list || []).forEach(function (x) {
+            var g = normalizeIngredient(x);
+            if (g && out.indexOf(g) < 0) out.push(g);
+          });
+          return out;
+        }
+
+        function validateDish(input, editingId) {
+          var errors = {};
+          var name = String(input.name == null ? "" : input.name).trim();
+          if (!name) errors.name = "料理名を入力してください";
+          else if (name.length > MAX_NAME)
+            errors.name = "料理名は40文字までです";
+          else if (
+            state.dishes.some(function (d) {
+              return d.name === name && d.id !== editingId;
+            })
+          )
+            errors.name = "同じ名前の料理があります";
+
+          var ings = normalizeIngredientList(input.ingredients);
+          if (!ings.length)
+            errors.ingredients = "食材を1つ以上登録してください";
+          else if (ings.length > MAX_ING)
+            errors.ingredients = "食材は20個までです";
+          else if (
+            ings.some(function (g) {
+              return g.length > MAX_ING_NAME;
+            })
+          )
+            errors.ingredients = "食材名は20文字までです";
+
+          var lm = input.lastMade || null;
+          if (lm && !isISODate(lm))
+            errors.lastMade = "日付の形が正しくありません";
+          else if (lm && lm > todayISO())
+            errors.lastMade = "今日より後の日付は選べません";
+          return errors;
+        }
+        function hasErrors(e) {
+          return Object.keys(e).length > 0;
+        }
+
+        function addDish(input) {
+          var errors = validateDish(input, null);
+          if (state.dishes.length >= MAX_DISHES)
+            errors.name = "料理は500品まで登録できます";
+          if (hasErrors(errors)) return { ok: false, errors: errors };
+          var dish = {
+            id: "d" + state.nextId,
+            name: String(input.name).trim(),
+            ingredients: normalizeIngredientList(input.ingredients),
+            lastMade: input.lastMade || null,
+          };
+          state.nextId += 1;
+          state.dishes.push(dish);
+          commit();
+          return { ok: true, dish: dish };
+        }
+
+        function updateDish(id, input) {
+          var dish = getDish(id);
+          if (!dish)
+            return { ok: false, errors: { name: "この料理は見つかりません" } };
+          var errors = validateDish(input, id);
+          if (hasErrors(errors)) return { ok: false, errors: errors };
+          dish.name = String(input.name).trim();
+          dish.ingredients = normalizeIngredientList(input.ingredients);
+          dish.lastMade = input.lastMade || null;
+          commit();
+          return { ok: true, dish: dish };
+        }
+
+        function deleteDish(id) {
+          var dish = getDish(id);
+          if (!dish) return;
+          state.week.forEach(function (s, i) {
+            if (s.dishId === id) state.week[i] = emptySlot();
+          });
+          state.dishes.splice(state.dishes.indexOf(dish), 1);
+          commit();
+        }
+
+        function deleteAllDishes() {
+          state.dishes = [];
+          state.week = emptyWeek();
+          commit();
+        }
+
+        function ingredientCounts() {
+          var map = {};
+          state.dishes.forEach(function (x) {
+            x.ingredients.forEach(function (g) {
+              map["$" + g] = (map["$" + g] || 0) + 1;
+            });
+          });
+          return Object.keys(map)
+            .map(function (k) {
+              return { name: k.slice(1), count: map[k] };
+            })
+            .sort(function (a, b) {
+              return (
+                b.count - a.count ||
+                (YOMI[a.name] || a.name).localeCompare(
+                  YOMI[b.name] || b.name,
+                  "ja"
+                )
+              );
+            });
+        }
+
+        // 最後に作った日が古い順(未記録が先頭)。同じ日どうしは新しく登録した料理が先
+        function byOldest(a, b) {
+          if (a.lastMade !== b.lastMade) {
+            if (!a.lastMade) return -1;
+            if (!b.lastMade) return 1;
+            return a.lastMade < b.lastMade ? -1 : 1;
+          }
+          return idNum(b.id) - idNum(a.id);
+        }
+        function dishesByOldest() {
+          return state.dishes.slice().sort(byOldest);
+        }
+
+        // 料理名か食材のどれかに含まれる料理(古い順)。空なら全件(A18)
+        function searchDishes(text) {
+          var q = String(text == null ? "" : text).trim();
+          if (!q) return dishesByOldest();
+          return state.dishes
+            .filter(function (d) {
+              return (
+                d.name.indexOf(q) >= 0 ||
+                d.ingredients.some(function (g) {
+                  return g.indexOf(q) >= 0;
+                })
+              );
+            })
+            .sort(byOldest);
+        }
+
+        /* =====================================================================
+       ルーレット・献立
+       ===================================================================== */
+        function weight(dish) {
+          var n = daysAgo(dish.lastMade);
+          if (n === null || n >= MAX_WEIGHT) return MAX_WEIGHT;
+          return Math.max(1, n);
+        }
+        function pickWeighted(list) {
+          if (!list.length) return null;
+          var total = list.reduce(function (s, x) {
+            return s + weight(x);
+          }, 0);
+          var r = Math.random() * total;
+          for (var i = 0; i < list.length; i++) {
+            r -= weight(list[i]);
+            if (r < 0) return list[i];
+          }
+          return list[list.length - 1];
+        }
+
+        function planWeek() {
+          var W = state.week;
+          var lockedIds = {};
+          W.forEach(function (s) {
+            if (s.locked && s.dishId) lockedIds[s.dishId] = true;
+          });
+          var targets = [];
+          W.forEach(function (s, i) {
+            if (!s.locked) targets.push(i);
+          });
+          if (!targets.length)
+            return { ok: false, message: "すべての日が固定されています" };
+          var pool = state.dishes.filter(function (d) {
+            return !lockedIds[d.id];
+          });
+          if (pool.length < targets.length) {
+            return {
+              ok: false,
+              message:
+                "料理が足りません(あと" +
+                (targets.length - pool.length) +
+                "品必要です)",
+            };
+          }
+          var used = {};
+          Object.keys(lockedIds).forEach(function (k) {
+            used[k] = true;
+          });
+          var picks = targets.map(function (i) {
+            var cand = state.dishes.filter(function (d) {
+              return !used[d.id];
+            });
+            var dish = pickWeighted(cand);
+            used[dish.id] = true;
+            return { i: i, cand: cand, dish: dish };
+          });
+          return { ok: true, picks: picks };
+        }
+
+        function planOne(i) {
+          var W = state.week;
+          if (W[i].locked)
+            return { ok: false, message: "この日は固定されています" };
+          var others = {};
+          W.forEach(function (s, j) {
+            if (j !== i && s.dishId) others[s.dishId] = true;
+          });
+          var cand = state.dishes.filter(function (d) {
+            return !others[d.id];
+          });
+          if (!cand.length)
+            return { ok: false, message: "料理が足りません(あと1品必要です)" };
+          return { ok: true, cand: cand, dish: pickWeighted(cand) };
+        }
+
+        // 演出が止まった枠ごとに呼ぶ。途中で料理が消えた・ほかで使われた場合は入れない
+        function setSlotDish(i, id) {
+          var s = state.week[i];
+          var ok =
+            !s.locked &&
+            !!getDish(id) &&
+            !state.week.some(function (o, j) {
+              return j !== i && o.dishId === id;
+            });
+          if (ok) s.dishId = id;
+          commit();
+          return ok;
+        }
+
+        function toggleLock(i) {
+          var s = state.week[i];
+          var date = weekDates()[i];
+          if (!s.dishId || s.done) return { message: null };
+          s.locked = !s.locked;
+          commit();
+          return {
+            message: s.locked
+              ? fmtDate(date) + "を固定しました"
+              : fmtDate(date) + "の固定を外しました",
+          };
+        }
+
+        function canMarkDone(i) {
+          return (
+            !!getDish(state.week[i].dishId) && weekDates()[i] <= todayISO()
+          );
+        }
+
+        function toggleDone(i) {
+          var s = state.week[i];
+          var d = getDish(s.dishId);
+          var date = weekDates()[i];
+          if (!d) return { ok: false, message: "料理が入っていません" };
+          if (!s.done) {
+            if (!canMarkDone(i))
+              return {
+                ok: false,
+                message: "今日より後の日は「作った」にできません",
+              };
+            s.doneBackup = d.lastMade;
+            if (!d.lastMade || d.lastMade < date) d.lastMade = date;
+            s.doneSetTo = d.lastMade;
+            s.done = true;
+            s.locked = true;
+            commit();
+            return {
+              ok: true,
+              message:
+                d.name + "を " + fmtDate(date) + "に作った日として記録しました",
+            };
+          }
+          // 付けたあとに手で変えていなければ、元の日付に戻す(A9)
+          if (d.lastMade === s.doneSetTo) d.lastMade = s.doneBackup;
+          s.doneBackup = null;
+          s.doneSetTo = null;
+          s.done = false;
+          commit();
+          return { ok: true, message: "「作った」を外しました" };
+        }
+
+        function candidatesFor(names) {
+          return state.dishes
+            .filter(function (d) {
+              return d.ingredients.some(function (x) {
+                return names.has(x);
+              });
+            })
+            .sort(byOldest);
+        }
+
+        function placeInWeek(id, i) {
+          var W = state.week;
+          var dates = weekDates();
+          if (!getDish(id))
+            return { ok: false, message: "この料理は見つかりません" };
+          if (W[i].done)
+            return {
+              ok: false,
+              message: fmtDate(dates[i]) + "は「作った」になっています",
+            };
+          var dup = -1;
+          W.forEach(function (s, j) {
+            if (j !== i && s.dishId === id) dup = j;
+          });
+          if (dup >= 0 && (W[dup].locked || W[dup].done)) {
+            return {
+              ok: false,
+              message: "すでに " + fmtDate(dates[dup]) + "に入っています",
+            };
+          }
+          if (W[i].dishId === id)
+            return { ok: false, message: "すでにこの日の料理です" };
+          if (dup >= 0) W[dup] = emptySlot();
+          W[i] = {
+            dishId: id,
+            locked: true,
+            done: false,
+            doneBackup: null,
+            doneSetTo: null,
+          };
+          commit();
+          return {
+            ok: true,
+            message: fmtDate(dates[i]) + "の献立に入れました",
+            movedFrom: dup >= 0 ? dup : null,
+          };
+        }
+
+        // その料理が入っている今週の枠(A18)
+        function slotOf(id) {
+          for (var i = 0; i < 7; i++) {
+            var s = state.week[i];
+            if (s.dishId === id)
+              return { i: i, locked: s.locked, done: s.done };
+          }
+          return null;
+        }
+
+        // 枠を未定に戻し、固定も外す(A18)
+        function clearSlot(i) {
+          var s = state.week[i];
+          if (s.done)
+            return {
+              ok: false,
+              message: fmtDate(weekDates()[i]) + "は「作った」になっています",
+            };
+          state.week[i] = emptySlot();
+          commit();
+          return {
+            ok: true,
+            message: fmtDate(weekDates()[i]) + "を未定に戻しました",
+          };
+        }
+
+        /* =====================================================================
+       バックアップ(書き出し・読み込み。通信は使わない)
+       ===================================================================== */
+        function localTimestamp() {
+          var d = new Date();
+          var off = -d.getTimezoneOffset();
+          var sign = off >= 0 ? "+" : "-";
+          off = Math.abs(off);
+          return (
+            d.getFullYear() +
+            "-" +
+            pad2(d.getMonth() + 1) +
+            "-" +
+            pad2(d.getDate()) +
+            "T" +
+            pad2(d.getHours()) +
+            ":" +
+            pad2(d.getMinutes()) +
+            ":" +
+            pad2(d.getSeconds()) +
+            sign +
+            pad2(Math.floor(off / 60)) +
+            ":" +
+            pad2(off % 60)
+          );
+        }
+
+        function buildExport() {
+          return JSON.stringify(
+            {
+              app: "menu-roulette",
+              version: 1,
+              exportedAt: localTimestamp(),
+              dishes: state.dishes,
+              weekStart: state.weekStart,
+              week: state.week,
+            },
+            null,
+            2
+          );
+        }
+
+        function exportData() {
+          try {
+            var blob = new Blob([buildExport()], { type: "application/json" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download =
+              "menu-roulette-" + todayISO().replace(/-/g, "") + ".json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 10000);
+          } catch (e) {
+            toast("書き出せませんでした", { type: "error" });
+            return false;
+          }
+          state.lastExport = todayISO();
+          commit();
+          toast("バックアップを書き出しました");
+          return true;
+        }
+
+        function parseImport(text) {
+          var NOT_BACKUP =
+            "このファイルは献立ルーレットのバックアップではありません";
+          if (typeof text !== "string")
+            return { ok: false, message: NOT_BACKUP };
+          if (text.length > MAX_IMPORT_BYTES)
+            return { ok: false, message: "ファイルが大きすぎます" };
+          var obj;
+          try {
+            obj = JSON.parse(text);
+          } catch (e) {
+            return { ok: false, message: NOT_BACKUP };
+          }
+          if (!isPlainObject(obj) || obj.app !== "menu-roulette")
+            return { ok: false, message: NOT_BACKUP };
+          if (obj.version !== 1)
+            return {
+              ok: false,
+              message: "このバックアップの形式には対応していません",
+            };
+          var dishes = checkDishes(obj.dishes, true);
+          if (!dishes)
+            return {
+              ok: false,
+              message:
+                "バックアップの中身が正しくないため、読み込めませんでした",
+            };
+          var thisMonday = mondayOf(todayISO());
+          var week =
+            obj.weekStart === thisMonday
+              ? checkWeek(obj.weekStart, obj.week, dishes)
+              : null;
+          return {
+            ok: true,
+            data: {
+              dishes: dishes,
+              weekStart: thisMonday,
+              week: week || emptyWeek(),
+            },
+            summary: dishes.length,
+          };
+        }
+
+        function applyImport(data) {
+          state.dishes = data.dishes;
+          state.nextId = calcNextId(data.dishes);
+          state.weekStart = data.weekStart;
+          state.week = data.week;
+          commit();
+          toast(data.dishes.length + "品を読み込みました");
+        }
+
+        /* =====================================================================
+       部品
+       ===================================================================== */
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return {
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c];
+          });
+        }
+
+        var ICONS = {
+          logo:
+            '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12H3"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+          calendar:
+            '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+          wheel:
+            '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/>',
+          list:
+            '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
+          lock:
+            '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+          unlock:
+            '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+          refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>',
+          check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+          plus: '<path d="M12 5v14M5 12h14"/>',
+          close: '<path d="M6 6l12 12M18 6 6 18"/>',
+          chevron: '<path d="m9 6 6 6-6 6"/>',
+          trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+          pot:
+            '<path d="M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M9 6c0-1 1-1.5 1-2.5M14 6c0-1 1-1.5 1-2.5"/>',
+        };
+        function icon(name) {
+          return (
+            '<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            (ICONS[name] || "") +
+            "</svg>"
+          );
+        }
+
+        var listeners = [];
+        function onChange(fn) {
+          listeners.push(fn);
+        }
+        function changed() {
+          listeners.forEach(function (fn) {
+            fn(state);
+          });
+        }
+
+        function toast(msg, opt) {
+          opt = opt || {};
+          var area = document.querySelector(".toast-area");
+          if (!area) return;
+          var el = document.createElement("div");
+          el.className = "toast" + (opt.type === "error" ? " is-error" : "");
+          if (opt.type === "error") el.setAttribute("role", "alert");
+          var m = document.createElement("span");
+          m.className = "toast__msg";
+          m.textContent = msg;
+          el.appendChild(m);
+          if (opt.action) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "toast__action";
+            b.textContent = opt.action;
+            b.addEventListener("click", function () {
+              if (opt.onAction) opt.onAction();
+              remove();
+            });
+            el.appendChild(b);
+          }
+          while (area.children.length >= 2) area.removeChild(area.firstChild);
+          area.appendChild(el);
+          var timer = setTimeout(
+            remove,
+            opt.duration || (opt.action ? 5000 : 3000)
+          );
+          function remove() {
+            clearTimeout(timer);
+            el.classList.add("is-leaving");
+            setTimeout(function () {
+              if (el.parentNode) el.parentNode.removeChild(el);
+            }, 200);
+          }
+        }
+
+        var sheetReturnFocus = null;
+        // focusEl を渡すと、最初にそこへフォーカスを置く(スマホで検索欄のキーボードが勝手に開かないように)
+        function openSheet(id, focusEl) {
+          var s = document.getElementById(id);
+          if (!s) return;
+          sheetReturnFocus = document.activeElement;
+          s.hidden = false;
+          document.body.style.overflow = "hidden";
+          var f =
+            focusEl ||
+            s.querySelector(
+              '[autofocus], input:not([type="file"]), button:not([data-sheet-close]):not([disabled])'
+            );
+          if (f)
+            setTimeout(function () {
+              f.focus();
+            }, 50);
+        }
+        function closeSheet(id) {
+          var s = id ? document.getElementById(id) : null;
+          var list = s
+            ? [s]
+            : document.querySelectorAll(".sheet:not([hidden])");
+          var any = false;
+          Array.prototype.forEach.call(list, function (el) {
+            if (!el.hidden) any = true;
+            el.hidden = true;
+          });
+          document.body.style.overflow = "";
+          if (
+            any &&
+            sheetReturnFocus &&
+            document.body.contains(sheetReturnFocus)
+          ) {
+            try {
+              sheetReturnFocus.focus();
+            } catch (e) {
+              /* 無視 */
+            }
+          }
+          sheetReturnFocus = null;
+        }
+        document.addEventListener("click", function (e) {
+          var c = e.target.closest("[data-sheet-close]");
+          if (c) closeSheet(c.closest(".sheet").id);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !document.querySelector(".dialog"))
+            closeSheet();
+        });
+
+        function confirmDialog(msg, opt) {
+          opt = opt || {};
+          var back = document.activeElement;
+          return new Promise(function (resolve) {
+            var el = document.createElement("div");
+            el.className = "dialog";
+            el.setAttribute("role", "alertdialog");
+            el.setAttribute("aria-modal", "true");
+            el.setAttribute("aria-labelledby", "dialog-msg");
+            el.innerHTML =
+              '<div class="dialog__backdrop"></div><div class="dialog__panel">' +
+              '<p class="dialog__msg" id="dialog-msg">' +
+              esc(msg) +
+              "</p>" +
+              '<p class="dialog__sub">' +
+              esc(opt.sub || "") +
+              "</p>" +
+              '<div class="dialog__actions"><button type="button" class="btn btn-secondary" data-r="0">' +
+              esc(opt.cancelLabel || "キャンセル") +
+              "</button>" +
+              '<button type="button" class="btn ' +
+              (opt.danger ? "btn-danger-fill" : "btn-primary") +
+              '" data-r="1">' +
+              esc(opt.okLabel || "OK") +
+              "</button></div></div>";
+            document.body.appendChild(el);
+            // 危ない操作は、キャンセルに先にフォーカスを置く
+            el.querySelector(
+              opt.danger ? '[data-r="0"]' : '[data-r="1"]'
+            ).focus();
+            function done(v) {
+              document.removeEventListener("keydown", onKey, true);
+              el.remove();
+              if (back && document.body.contains(back)) {
+                try {
+                  back.focus();
+                } catch (e) {
+                  /* 無視 */
+                }
+              }
+              resolve(v);
+            }
+            function onKey(e) {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                done(false);
+              } else if (e.key === "Tab") {
+                var btns = el.querySelectorAll("button");
+                var first = btns[0],
+                  last = btns[btns.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                  e.preventDefault();
+                  last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                  e.preventDefault();
+                  first.focus();
+                }
+              }
+            }
+            document.addEventListener("keydown", onKey, true);
+            el.addEventListener("click", function (e) {
+              var b = e.target.closest("[data-r]");
+              if (b) done(b.getAttribute("data-r") === "1");
+              else if (e.target.classList.contains("dialog__backdrop"))
+                done(false);
+            });
+          });
+        }
+
+        var reduceMotion = window.matchMedia
+          ? window.matchMedia("(prefers-reduced-motion: reduce)")
+          : null;
+        function spin(el, names, finalText, opt) {
+          opt = opt || {};
+          var duration =
+            reduceMotion && reduceMotion.matches ? 300 : opt.duration || 2000;
+          var delays = [];
+          var t = 40,
+            sum = 0;
+          while (sum < duration) {
+            delays.push(t);
+            sum += t;
+            t *= 1.11;
+          }
+          el.classList.remove("is-landed");
+          el.classList.add("is-spinning");
+          return new Promise(function (resolve) {
+            var i = 0,
+              last = null;
+            (function step() {
+              if (i >= delays.length) {
+                el.textContent = finalText;
+                el.classList.remove("is-spinning");
+                void el.offsetWidth;
+                el.classList.add("is-landed");
+                resolve();
+                return;
+              }
+              var pool =
+                names.length > 1
+                  ? names.filter(function (n) {
+                      return n !== last;
+                    })
+                  : names;
+              last = pool[Math.floor(Math.random() * pool.length)] || finalText;
+              el.textContent = last;
+              setTimeout(step, delays[i++]);
+            })();
+          });
+        }
+
+        var TABS = [
+          { id: "menu", label: "献立", icon: "calendar" },
+          { id: "ingredient", label: "食材ルーレット", icon: "wheel" },
+          { id: "dishes", label: "料理リスト", icon: "list" },
+        ];
+
+        function renderChrome() {
+          var header = document.createElement("header");
+          header.className = "app-header";
+          header.innerHTML =
+            '<div class="app-header__inner"><h1 class="app-header__title">' +
+            icon("logo") +
+            "献立ルーレット</h1>" +
+            '<span class="app-header__date" id="header-date"></span></div>';
+          document.body.insertBefore(header, document.body.firstChild);
+
+          var nav = document.createElement("nav");
+          nav.className = "tabbar";
+          nav.setAttribute("aria-label", "画面の切り替え");
+          nav.innerHTML =
+            '<div class="tabbar__inner" role="tablist">' +
+            TABS.map(function (t) {
+              return (
+                '<button type="button" class="tabbar__btn" role="tab" data-tab-btn="' +
+                t.id +
+                '">' +
+                icon(t.icon) +
+                t.label +
+                "</button>"
+              );
+            }).join("") +
+            "</div>";
+          document.body.appendChild(nav);
+          nav.addEventListener("click", function (e) {
+            var b = e.target.closest("[data-tab-btn]");
+            if (b) switchTab(b.getAttribute("data-tab-btn"));
+          });
+
+          var area = document.createElement("div");
+          area.className = "toast-area";
+          area.setAttribute("aria-live", "polite");
+          document.body.appendChild(area);
+        }
+
+        function renderHeader() {
+          var t = todayISO();
+          var p = t.split("-");
+          document.getElementById("header-date").textContent =
+            +p[1] + "月" + +p[2] + "日(" + dow(t) + ")";
+        }
+
+        function switchTab(id) {
+          document
+            .querySelectorAll(".tab-panel[data-tab]")
+            .forEach(function (el) {
+              el.hidden = el.getAttribute("data-tab") !== id;
+            });
+          document.querySelectorAll("[data-tab-btn]").forEach(function (b) {
+            b.setAttribute(
+              "aria-selected",
+              b.getAttribute("data-tab-btn") === id ? "true" : "false"
+            );
+          });
+          window.scrollTo(0, 0);
+        }
+
+        /* =====================================================================
+       各タブの画面
+       ===================================================================== */
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var selected = new Set(); // 食材ルーレットで選んだ食材(保存しない)
+        var resultId = null; // 食材ルーレットの結果(保存しない)
+        var editingId = null;
+        var formIngs = [];
+        var suggestIdx = -1;
+        var importing = false;
+
+        renderChrome();
+        document
+          .querySelectorAll("[data-sheet-close].icon-btn")
+          .forEach(function (b) {
+            b.innerHTML = icon("close");
+          });
+        $("spin-week").innerHTML = icon("wheel") + "1週間分を回す";
+        $("spin-one").innerHTML = icon("wheel") + "回す";
+        $("place-open").innerHTML = icon("calendar") + "献立に入れる";
+        $("dish-add").innerHTML = icon("plus") + "料理を追加";
+        $("f-delete").innerHTML = icon("trash") + "削除";
+
+        function mdOf(iso) {
+          return iso.slice(5).replace("-", "/");
+        }
+        function ingText(d) {
+          return d.ingredients.map(esc).join("・");
+        }
+        function dishSub(d) {
+          return ingText(d) + " ・ " + esc(agoLabel(d.lastMade));
+        }
+        function agoHtml(d) {
+          if (!d.lastMade) return '<span class="ago is-none">未記録</span>';
+          var n = daysAgo(d.lastMade);
+          return (
+            '<span class="ago' +
+            (n >= 14 ? " is-old" : "") +
+            '">' +
+            fmtDate(d.lastMade) +
+            "・" +
+            agoLabel(d.lastMade) +
+            "</span>"
+          );
+        }
+        function chipsHtml(d) {
+          return (
+            '<div class="chips">' +
+            d.ingredients
+              .map(function (x) {
+                return '<span class="chip">' + esc(x) + "</span>";
+              })
+              .join("") +
+            "</div>"
+          );
+        }
+
+        /* ---------------- 献立タブ ---------------- */
+        function renderMenu() {
+          var dates = weekDates();
+          var today = todayISO();
+          $("week-range").textContent =
+            fmtDate(dates[0]) + "〜" + fmtDate(dates[6]);
+          $("spin-week").disabled = menuBusy;
+          $("menu-list").innerHTML = state.week
+            .map(function (s, i) {
+              var d = getDish(s.dishId);
+              var date = dates[i];
+              var w = dow(date);
+              var cls = ["day-slot"];
+              if (date === today) cls.push("is-today");
+              if (s.locked) cls.push("is-locked");
+              if (s.done) cls.push("is-done");
+              if (!d) cls.push("is-empty");
+              if (i === 5) cls.push("is-sat");
+              if (i === 6) cls.push("is-sun");
+              var lockLabel = s.locked ? "固定を外す" : "固定する";
+              var doneDisabled = !d || menuBusy || (!s.done && !canMarkDone(i));
+              // 料理名の部分を押すと料理を選ぶシートが開く(A18)。「作った」の枠と演出中は押せない
+              var pickable = !s.done && !menuBusy;
+              var sub = d
+                ? dishSub(d)
+                : pickable
+                ? '<span class="day-slot__hint">タップして選ぶ</span>'
+                : "";
+              return (
+                '<li class="' +
+                cls.join(" ") +
+                '" data-i="' +
+                i +
+                '">' +
+                '<div class="day-slot__date"><span class="day-slot__dow">' +
+                w +
+                '</span><span class="day-slot__md">' +
+                mdOf(date) +
+                "</span></div>" +
+                '<button type="button" class="day-slot__body day-slot__pick" data-act="pick" aria-label="' +
+                w +
+                "曜日の料理を選ぶ(" +
+                (d ? esc(d.name) : "未定") +
+                ')"' +
+                (pickable ? "" : " disabled") +
+                ">" +
+                '<span class="day-slot__name"><span class="roulette-text">' +
+                (d ? esc(d.name) : "未定") +
+                "</span>" +
+                (d && pickable
+                  ? '<span class="day-slot__chev">' +
+                    icon("chevron") +
+                    "</span>"
+                  : "") +
+                "</span>" +
+                '<span class="day-slot__sub">' +
+                sub +
+                "</span>" +
+                "</button>" +
+                '<div class="day-slot__actions">' +
+                '<button type="button" class="icon-btn is-lock" data-act="lock" aria-pressed="' +
+                s.locked +
+                '" aria-label="' +
+                w +
+                "曜日を" +
+                lockLabel +
+                '"' +
+                (!d || s.done || menuBusy ? " disabled" : "") +
+                ">" +
+                icon(s.locked ? "lock" : "unlock") +
+                "</button>" +
+                '<button type="button" class="icon-btn" data-act="redo" aria-label="' +
+                w +
+                '曜日を引き直し"' +
+                (s.locked || menuBusy || state.dishes.length === 0
+                  ? " disabled"
+                  : "") +
+                ">" +
+                icon("refresh") +
+                "</button>" +
+                '<button type="button" class="icon-btn is-done" data-act="done" aria-pressed="' +
+                s.done +
+                '" aria-label="' +
+                w +
+                '曜日に作った"' +
+                (doneDisabled ? " disabled" : "") +
+                ">" +
+                icon("check") +
+                "</button>" +
+                "</div></li>"
+              );
+            })
+            .join("");
+          // 料理が0品の間は、料理リストへ案内する(A5)
+          var noDish = state.dishes.length === 0;
+          $("menu-note").textContent = noDish
+            ? "まず料理リストで料理を登録してください"
+            : "最近作っていない料理ほど出やすくなります";
+          $("menu-goto").hidden = !noDish;
+        }
+
+        async function spinSlot(i, cand, dish) {
+          var li = document.querySelector('#menu-list [data-i="' + i + '"]');
+          if (li) {
+            li.classList.add("is-spinning");
+            li.classList.remove("is-empty");
+            var subEl = li.querySelector(".day-slot__sub");
+            if (subEl) subEl.textContent = "";
+            await spin(
+              li.querySelector(".roulette-text"),
+              cand.map(function (d) {
+                return d.name;
+              }),
+              dish.name,
+              { duration: 1800 }
+            );
+          }
+          setSlotDish(i, dish.id); // 1枠止まるごとに保存(A4)
+        }
+
+        async function spinWeek() {
+          if (menuBusy) return;
+          var plan = planWeek();
+          if (!plan.ok) {
+            toast(plan.message, { type: "error" });
+            return;
+          }
+          menuBusy = true;
+          changed();
+          try {
+            for (var k = 0; k < plan.picks.length; k++) {
+              await spinSlot(
+                plan.picks[k].i,
+                plan.picks[k].cand,
+                plan.picks[k].dish
+              );
+            }
+          } finally {
+            menuBusy = false;
+            changed();
+            afterBusy();
+          }
+        }
+
+        async function spinOne(i) {
+          if (menuBusy) return;
+          var plan = planOne(i);
+          if (!plan.ok) {
+            toast(plan.message, { type: "error" });
+            return;
+          }
+          menuBusy = true;
+          changed();
+          try {
+            await spinSlot(i, plan.cand, plan.dish);
+          } finally {
+            menuBusy = false;
+            changed();
+            afterBusy();
+          }
+        }
+
+        $("spin-week").addEventListener("click", spinWeek);
+        $("menu-list").addEventListener("click", function (e) {
+          var b = e.target.closest("button[data-act]");
+          if (!b || b.disabled || menuBusy) return;
+          var i = +b.closest(".day-slot").dataset.i;
+          var r;
+          if (b.dataset.act === "pick") {
+            openPickSheet(i);
+            return;
+          }
+          if (b.dataset.act === "lock") {
+            r = toggleLock(i);
+            if (r.message) toast(r.message);
+          } else if (b.dataset.act === "redo") {
+            spinOne(i);
+          } else if (b.dataset.act === "done") {
+            r = toggleDone(i);
+            toast(r.message, r.ok ? {} : { type: "error" });
+          }
+          if (b.dataset.act !== "redo") {
+            // 描き直しで消えたボタンの代わりに、同じボタンへフォーカスを戻す
+            var nb = document.querySelector(
+              '#menu-list [data-i="' +
+                i +
+                '"] [data-act="' +
+                b.dataset.act +
+                '"]'
+            );
+            if (nb && !nb.disabled) nb.focus();
+          }
+        });
+
+        /* ---------------- 料理を選ぶシート(A18) ---------------- */
+        var pickIndex = null; // シートで選んでいる枠
+
+        function focusPickButton(i) {
+          var nb = document.querySelector(
+            '#menu-list [data-i="' + i + '"] [data-act="pick"]'
+          );
+          if (nb && !nb.disabled) nb.focus();
+        }
+
+        function openPickSheet(i) {
+          if (menuBusy || state.week[i].done) return;
+          pickIndex = i;
+          $("pick-search").value = "";
+          renderPick();
+          openSheet("pick-sheet", $("pick-sheet-title"));
+        }
+
+        function closePickSheet() {
+          var i = pickIndex;
+          closeSheet("pick-sheet");
+          pickIndex = null;
+          if (i !== null) focusPickButton(i);
+        }
+
+        function renderPick() {
+          if (pickIndex === null) return;
+          var i = pickIndex;
+          var dates = weekDates();
+          var s = state.week[i];
+          $("pick-sheet-title").textContent =
+            fmtDate(dates[i]) + "の料理を選ぶ";
+          $("pick-foot").hidden = !(s.dishId && !s.done);
+
+          var none = state.dishes.length === 0;
+          $("pick-search-field").hidden = none;
+          if (none) {
+            $("pick-results").innerHTML =
+              '<div class="empty">' +
+              icon("pot") +
+              "<p>料理がまだありません</p>" +
+              '<button type="button" class="btn btn-secondary" data-goto-dishes>料理リストへ</button></div>';
+            return;
+          }
+          var q = $("pick-search").value.trim();
+          var list = searchDishes(q);
+          if (!list.length) {
+            $("pick-results").innerHTML =
+              '<p class="note">「' + esc(q) + "」に合う料理はありません</p>";
+            return;
+          }
+          $("pick-results").innerHTML =
+            '<ul class="dish-list">' +
+            list
+              .map(function (d) {
+                var at = slotOf(d.id);
+                var status = "",
+                  cls = "",
+                  disabled = false;
+                if (at && at.i === i) {
+                  status = "この日の料理";
+                  disabled = true;
+                } else if (at && (at.locked || at.done)) {
+                  status = fmtDate(dates[at.i]) + "に固定中";
+                  cls = " is-locked";
+                  disabled = true;
+                } else if (at) {
+                  status = fmtDate(dates[at.i]) + "から移します";
+                  cls = " is-move";
+                }
+                return (
+                  '<li class="dish-row"><button type="button" class="dish-row__btn" data-id="' +
+                  esc(d.id) +
+                  '"' +
+                  (disabled ? " disabled" : "") +
+                  ">" +
+                  '<div class="dish-row__main"><span class="dish-row__name">' +
+                  esc(d.name) +
+                  "</span>" +
+                  '<span class="meta">' +
+                  ingText(d) +
+                  "</span>" +
+                  agoHtml(d) +
+                  (status
+                    ? '<span class="pick-status' +
+                      cls +
+                      '">' +
+                      esc(status) +
+                      "</span>"
+                    : "") +
+                  "</div>" +
+                  (disabled
+                    ? ""
+                    : '<span class="dish-row__chev">' +
+                      icon("chevron") +
+                      "</span>") +
+                  "</button></li>"
+                );
+              })
+              .join("") +
+            "</ul>";
+        }
+
+        // ほかのタブでの保存や日付の変化で、開いているシートの中身も描き直す
+        function renderPickIfOpen() {
+          if (pickIndex === null || $("pick-sheet").hidden) return;
+          if (state.week[pickIndex].done || menuBusy) {
+            closePickSheet();
+            return;
+          }
+          renderPick();
+        }
+
+        $("pick-search").addEventListener("input", renderPick);
+
+        $("pick-results").addEventListener("click", function (e) {
+          var b = e.target.closest(".dish-row__btn");
+          if (!b || b.disabled || pickIndex === null) return;
+          var i = pickIndex;
+          var id = b.dataset.id;
+          var d = getDish(id);
+          if (menuBusy) {
+            closePickSheet();
+            toast("献立を回している間は入れられません", { type: "error" });
+            return;
+          }
+          var r = placeInWeek(id, i);
+          closePickSheet();
+          if (!r.ok || !d) {
+            toast(r.message, { type: "error" });
+            return;
+          }
+          var date = weekDates()[i];
+          var msg = d.name + "を " + fmtDate(date) + "に入れました";
+          if (!canMarkDone(i)) {
+            toast(msg);
+            return;
+          }
+          // 今日以前の日なら、通知からそのまま「作った」を記録できる
+          toast(msg, {
+            action: "作った",
+            duration: 6000,
+            onAction: function () {
+              var s = state.week[i];
+              if (
+                menuBusy ||
+                s.dishId !== id ||
+                s.done ||
+                weekDates()[i] !== date
+              ) {
+                toast(
+                  "献立が変わったため記録できませんでした。枠の「作った」で記録してください",
+                  { type: "error" }
+                );
+                return;
+              }
+              var t = toggleDone(i);
+              toast(t.message, t.ok ? {} : { type: "error" });
+            },
+          });
+        });
+
+        $("pick-clear").addEventListener("click", function () {
+          if (pickIndex === null) return;
+          var i = pickIndex;
+          if (menuBusy) {
+            closePickSheet();
+            toast("献立を回している間は変えられません", { type: "error" });
+            return;
+          }
+          var r = clearSlot(i);
+          closePickSheet();
+          toast(r.message, r.ok ? {} : { type: "error" });
+        });
+
+        // 「料理リストへ」(献立・食材ルーレット・料理を選ぶシートの案内)
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest("[data-goto-dishes]")) return;
+          if (!$("pick-sheet").hidden) {
+            closeSheet("pick-sheet");
+            pickIndex = null;
+          }
+          switchTab("dishes");
+        });
+
+        /* ---------------- 食材ルーレットタブ ---------------- */
+        function renderStage() {
+          var stage = $("stage");
+          var d = getDish(resultId);
+          if (!d) {
+            resultId = null;
+            stage.className = "roulette-stage is-idle block";
+            stage.querySelector(".roulette-text").textContent =
+              "回すと決まります";
+            stage.querySelector(".roulette-stage__sub").textContent = "";
+          } else {
+            stage.className = "roulette-stage is-result block";
+            stage.querySelector(".roulette-text").textContent = d.name;
+            stage.querySelector(".roulette-stage__sub").innerHTML = dishSub(d);
+          }
+          $("place-open").hidden = !d;
+        }
+
+        function renderIng() {
+          var counts = ingredientCounts();
+          var names = new Set(
+            counts.map(function (c) {
+              return c.name;
+            })
+          );
+          selected.forEach(function (n) {
+            if (!names.has(n)) selected.delete(n);
+          });
+          $("ing-empty").hidden = counts.length > 0;
+          $("ing-chips").hidden = counts.length === 0;
+          $("ing-chips").innerHTML = counts
+            .map(function (c) {
+              return (
+                '<button type="button" class="chip-toggle" data-name="' +
+                esc(c.name) +
+                '" aria-pressed="' +
+                selected.has(c.name) +
+                '"' +
+                (ingBusy ? " disabled" : "") +
+                ">" +
+                esc(c.name) +
+                '<span class="chip-toggle__n">' +
+                c.count +
+                "</span></button>"
+              );
+            })
+            .join("");
+          $("ing-clear").disabled = !selected.size || ingBusy;
+
+          var cand = candidatesFor(selected);
+          var none = !selected.size;
+          $("cand-hint").hidden = !none;
+          $("cand-count").hidden = none;
+          $("cand-count").innerHTML =
+            "候補 <strong>" + cand.length + "</strong>品";
+          $("cand-list").hidden = !cand.length;
+          $("cand-list").innerHTML = cand
+            .map(function (d) {
+              return (
+                '<li class="dish-row"><div class="dish-row__btn"><div class="dish-row__main">' +
+                '<span class="dish-row__name">' +
+                esc(d.name) +
+                "</span>" +
+                chipsHtml(d) +
+                agoHtml(d) +
+                "</div></div></li>"
+              );
+            })
+            .join("");
+          $("spin-one").disabled = !cand.length || ingBusy;
+          // 献立の演出中は、献立に入れられない(同じ枠への書き込みがぶつかるため)
+          $("place-open").disabled = ingBusy || menuBusy;
+          if (!ingBusy) renderStage();
+        }
+
+        $("ing-chips").addEventListener("click", function (e) {
+          var b = e.target.closest(".chip-toggle");
+          if (!b || ingBusy) return;
+          var n = b.dataset.name;
+          if (selected.has(n)) selected.delete(n);
+          else selected.add(n);
+          renderIng();
+          var nb = $("ing-chips").querySelector(
+            '.chip-toggle[data-name="' + CSS.escape(n) + '"]'
+          );
+          if (nb) nb.focus();
+        });
+        $("ing-clear").addEventListener("click", function () {
+          selected.clear();
+          renderIng();
+        });
+
+        $("spin-one").addEventListener("click", async function () {
+          if (ingBusy) return;
+          var cand = candidatesFor(selected);
+          var pick = pickWeighted(cand);
+          if (!pick) return;
+          ingBusy = true;
+          renderIng();
+          var stage = $("stage");
+          stage.className = "roulette-stage block";
+          stage.querySelector(".roulette-stage__sub").textContent = "";
+          $("place-open").hidden = true;
+          try {
+            await spin(
+              stage.querySelector(".roulette-text"),
+              cand.map(function (d) {
+                return d.name;
+              }),
+              pick.name,
+              { duration: 2200 }
+            );
+            resultId = pick.id;
+          } finally {
+            ingBusy = false;
+            renderIng();
+            afterBusy();
+          }
+        });
+
+        function renderPlacePicker() {
+          var dates = weekDates();
+          var today = todayISO();
+          $("place-picker").innerHTML = state.week
+            .map(function (s, i) {
+              var cur = getDish(s.dishId);
+              var label = s.done
+                ? "作った"
+                : mdOf(dates[i]) + "・" + (cur ? esc(cur.name) : "未定");
+              return (
+                '<button type="button" class="day-picker__btn' +
+                (dates[i] === today ? " is-today" : "") +
+                '" data-i="' +
+                i +
+                '"' +
+                (s.done ? " disabled" : "") +
+                ">" +
+                "<strong>" +
+                dow(dates[i]) +
+                "</strong><span>" +
+                label +
+                "</span></button>"
+              );
+            })
+            .join("");
+        }
+
+        $("place-open").addEventListener("click", function () {
+          if (!getDish(resultId) || menuBusy || ingBusy) return;
+          renderPlacePicker();
+          openSheet("place-sheet");
+        });
+
+        $("place-picker").addEventListener("click", function (e) {
+          var b = e.target.closest(".day-picker__btn");
+          if (!b || b.disabled) return;
+          if (menuBusy) {
+            closeSheet("place-sheet");
+            toast("献立を回している間は入れられません", { type: "error" });
+            return;
+          }
+          var r = placeInWeek(resultId, +b.dataset.i);
+          closeSheet("place-sheet");
+          if (!r.ok) {
+            toast(r.message, { type: "error" });
+            return;
+          }
+          toast(r.message, {
+            action: "献立を見る",
+            onAction: function () {
+              switchTab("menu");
+            },
+          });
+        });
+
+        /* ---------------- 料理リストタブ ---------------- */
+        function renderDishes() {
+          var list = dishesByOldest();
+          $("dish-count").textContent = "登録済み " + list.length + "品";
+          $("dish-list").hidden = !list.length;
+          $("dish-empty").hidden = !!list.length;
+          $("dish-empty").innerHTML = list.length
+            ? ""
+            : '<div class="empty">' +
+              icon("pot") +
+              "<p>料理を登録するとルーレットを回せます</p>" +
+              '<button type="button" class="btn btn-primary" data-add-dish>' +
+              icon("plus") +
+              "料理を追加</button></div>";
+          $("dish-list").innerHTML = list
+            .map(function (d) {
+              return (
+                '<li class="dish-row"><button type="button" class="dish-row__btn" data-id="' +
+                esc(d.id) +
+                '"><div class="dish-row__main">' +
+                '<span class="dish-row__name">' +
+                esc(d.name) +
+                "</span>" +
+                chipsHtml(d) +
+                agoHtml(d) +
+                '</div><span class="dish-row__chev">' +
+                icon("chevron") +
+                "</span></button></li>"
+              );
+            })
+            .join("");
+          $("backup-last").textContent = state.lastExport
+            ? "最後の書き出し: " + fmtDate(state.lastExport)
+            : "まだ書き出していません";
+          // 料理が0品のときは、書き出しとすべて削除を押せなくする(A5、A6)
+          $("export-btn").disabled = !list.length;
+          $("delete-all").disabled = !list.length;
+        }
+
+        function tryOpenAdd() {
+          if (state.dishes.length >= MAX_DISHES) {
+            toast("料理は500品まで登録できます", { type: "error" });
+            return;
+          }
+          openDishSheet(null);
+        }
+        $("dish-add").addEventListener("click", tryOpenAdd);
+        $("dish-empty").addEventListener("click", function (e) {
+          if (e.target.closest("[data-add-dish]")) tryOpenAdd();
+        });
+        $("dish-list").addEventListener("click", function (e) {
+          var b = e.target.closest(".dish-row__btn");
+          if (b) openDishSheet(b.dataset.id);
+        });
+
+        var FIELD_INPUT = {
+          "fld-name": "f-name",
+          "fld-ing": "f-ing",
+          "fld-date": "f-date",
+        };
+        function setError(fid, msg) {
+          var f = $(fid),
+            p = f.querySelector(".field__error");
+          f.classList.toggle("is-invalid", !!msg);
+          p.hidden = !msg;
+          p.textContent = msg || "";
+          var input = $(FIELD_INPUT[fid]);
+          if (msg) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+
+        function renderFormChips() {
+          $("f-chips").innerHTML = formIngs
+            .map(function (n, i) {
+              return (
+                '<span class="chip chip--lg">' +
+                esc(n) +
+                '<button type="button" class="chip-remove" data-i="' +
+                i +
+                '" aria-label="' +
+                esc(n) +
+                'を外す">' +
+                icon("close") +
+                "</button></span>"
+              );
+            })
+            .join("");
+          var full = formIngs.length >= MAX_ING;
+          $("f-ing-add").disabled = full;
+          $("f-ing-limit").hidden = !full;
+        }
+
+        function renderSuggest() {
+          var q = $("f-ing").value.trim();
+          var items = [];
+          if (q && formIngs.length < MAX_ING) {
+            items = ingredientCounts()
+              .map(function (c) {
+                return c.name;
+              })
+              .filter(function (n) {
+                return n.indexOf(q) >= 0 && formIngs.indexOf(n) < 0;
+              })
+              .slice(0, 6);
+          }
+          suggestIdx = -1;
+          $("f-suggest").hidden = !items.length;
+          $("f-suggest").innerHTML = items
+            .map(function (n) {
+              return (
+                '<li><button type="button" class="suggest__item" data-name="' +
+                esc(n) +
+                '">' +
+                esc(n) +
+                "</button></li>"
+              );
+            })
+            .join("");
+        }
+
+        // 入力中の食材を追加する。追加できなければエラー文を返す
+        function addIng(text) {
+          var name = normalizeIngredient(text);
+          if (!name) return null;
+          if (name.length > MAX_ING_NAME) {
+            setError("fld-ing", "食材名は20文字までです");
+            return "食材名は20文字までです";
+          }
+          if (formIngs.indexOf(name) < 0) {
+            if (formIngs.length >= MAX_ING) {
+              setError("fld-ing", "食材は20個までです");
+              return "食材は20個までです";
+            }
+            formIngs.push(name);
+          }
+          $("f-ing").value = "";
+          renderFormChips();
+          renderSuggest();
+          setError("fld-ing", "");
+          return null;
+        }
+
+        function openDishSheet(id) {
+          editingId = id;
+          var d = id ? getDish(id) : null;
+          if (id && !d) return;
+          $("dish-sheet-title").textContent = d ? "料理を編集" : "料理を追加";
+          $("f-name").value = d ? d.name : "";
+          $("f-ing").value = "";
+          $("f-date").value = d && d.lastMade ? d.lastMade : "";
+          $("f-date").max = todayISO();
+          formIngs = d ? d.ingredients.slice() : [];
+          $("f-delete").hidden = !d;
+          ["fld-name", "fld-ing", "fld-date"].forEach(function (f) {
+            setError(f, "");
+          });
+          renderFormChips();
+          renderSuggest();
+          openSheet("dish-sheet");
+        }
+
+        $("f-chips").addEventListener("click", function (e) {
+          var b = e.target.closest(".chip-remove");
+          if (!b) return;
+          formIngs.splice(+b.dataset.i, 1);
+          renderFormChips();
+          renderSuggest();
+          $("f-ing").focus();
+        });
+        $("f-ing-add").addEventListener("click", function () {
+          addIng($("f-ing").value);
+          $("f-ing").focus();
+        });
+        $("f-ing").addEventListener("input", renderSuggest);
+        $("f-ing").addEventListener("keydown", function (e) {
+          var btns = $("f-suggest").querySelectorAll(".suggest__item");
+          if (e.key === "ArrowDown" && btns.length) {
+            e.preventDefault();
+            suggestIdx = (suggestIdx + 1) % btns.length;
+          } else if (e.key === "ArrowUp" && btns.length) {
+            e.preventDefault();
+            suggestIdx = (suggestIdx - 1 + btns.length) % btns.length;
+          } else if (e.key === "Enter") {
+            if (e.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
+            if (suggestIdx >= 0 && btns[suggestIdx])
+              addIng(btns[suggestIdx].dataset.name);
+            else addIng($("f-ing").value);
+            return;
+          } else {
+            return;
+          }
+          btns.forEach(function (b, i) {
+            b.classList.toggle("is-active", i === suggestIdx);
+          });
+        });
+        $("f-suggest").addEventListener("click", function (e) {
+          var b = e.target.closest(".suggest__item");
+          if (b) {
+            addIng(b.dataset.name);
+            $("f-ing").focus();
+          }
+        });
+
+        $("f-save").addEventListener("click", function () {
+          var pendingErr = null;
+          if ($("f-ing").value.trim()) pendingErr = addIng($("f-ing").value);
+          var input = {
+            name: $("f-name").value,
+            ingredients: formIngs.slice(),
+            lastMade: $("f-date").value || null,
+          };
+          var errors = editingId
+            ? validateDish(input, editingId)
+            : validateDish(input, null);
+          if (pendingErr && !errors.ingredients)
+            errors.ingredients = pendingErr;
+          if (!hasErrors(errors)) {
+            var r = editingId ? updateDish(editingId, input) : addDish(input);
+            if (!r.ok) errors = r.errors;
+          }
+          setError("fld-name", errors.name);
+          setError("fld-ing", errors.ingredients);
+          setError("fld-date", errors.lastMade);
+          if (hasErrors(errors)) {
+            var first = errors.name
+              ? "f-name"
+              : errors.ingredients
+              ? "f-ing"
+              : "f-date";
+            $(first).focus();
+            return;
+          }
+          closeSheet("dish-sheet");
+          // 端末に保存できなかったときは、成功したように見せない(A14)
+          toast(
+            lastSaveFailed
+              ? "画面内だけに保存しました(この端末には残りません)"
+              : "保存しました",
+            lastSaveFailed ? { type: "error" } : {}
+          );
+        });
+
+        var deleting = false;
+        $("f-delete").addEventListener("click", async function () {
+          var d = getDish(editingId);
+          if (!d || deleting) return;
+          deleting = true;
+          try {
+            var ok = await confirmDialog(d.name + "を削除しますか", {
+              okLabel: "削除",
+              danger: true,
+            });
+            if (!ok || !getDish(d.id)) return;
+            deleteDish(d.id);
+            closeSheet("dish-sheet");
+            toast(d.name + "を削除しました");
+          } finally {
+            deleting = false;
+          }
+        });
+
+        $("delete-all").addEventListener("click", async function () {
+          if (deleting || !state.dishes.length) return;
+          deleting = true;
+          try {
+            var ok = await confirmDialog("すべての料理を削除しますか", {
+              sub:
+                state.dishes.length +
+                "品の料理と今週の献立が消えます。元に戻せません",
+              okLabel: "削除",
+              danger: true,
+            });
+            if (!ok) return;
+            deleteAllDishes();
+            toast("すべての料理を削除しました");
+          } finally {
+            deleting = false;
+          }
+        });
+
+        $("export-btn").addEventListener("click", function () {
+          exportData();
+        });
+        $("import-btn").addEventListener("click", function () {
+          if (importing) return;
+          $("import-file").click();
+        });
+        $("import-file").addEventListener("change", function () {
+          var input = this;
+          var file = input.files && input.files[0];
+          input.value = ""; // 同じファイルを続けて選べるように
+          if (!file || importing) return;
+          if (file.size > MAX_IMPORT_BYTES) {
+            toast("ファイルが大きすぎます", { type: "error" });
+            return;
+          }
+          importing = true;
+          $("import-btn").disabled = true;
+          var finish = function () {
+            importing = false;
+            $("import-btn").disabled = false;
+          };
+          var reader = new FileReader();
+          reader.onerror = function () {
+            finish();
+            toast("ファイルを読めませんでした", { type: "error" });
+          };
+          reader.onload = async function () {
+            try {
+              var r = parseImport(reader.result);
+              if (!r.ok) {
+                toast(r.message, { type: "error" });
+                return;
+              }
+              // 今の料理が0品なら、確認を省いてそのまま読み込む
+              if (state.dishes.length > 0) {
+                var ok = await confirmDialog("今のデータを置き換えますか", {
+                  sub:
+                    "読み込む料理: " +
+                    r.summary +
+                    "品。今の料理と今週の献立は消えます",
+                  okLabel: "置き換える",
+                  danger: true,
+                });
+                if (!ok) return;
+              }
+              if (menuBusy || ingBusy) {
+                toast("ルーレットが止まってから読み込んでください", {
+                  type: "error",
+                });
+                return;
+              }
+              applyImport(r.data);
+            } finally {
+              finish();
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        /* ---------------- 起動と反映 ---------------- */
+        onChange(renderHeader);
+        onChange(renderMenu);
+        onChange(renderIng);
+        onChange(renderDishes);
+        onChange(renderPickIfOpen);
+
+        loadState();
+        requestPersist();
+        switchTab("menu");
+        if (!checkDay()) changed();
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) checkDay();
+        });
+        window.addEventListener("focus", checkDay);
+        setInterval(checkDay, 60000);
+        window.addEventListener("storage", function (e) {
+          if (e.key === STORAGE_KEY || e.key === null) reloadFromStorage();
+        });
+      })();
+    </script>
+  </body>
+</html>
