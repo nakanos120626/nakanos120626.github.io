@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#141a33" />
+    <title>ヘキサグラム・タロット</title>
+    <style>
+      /* ヘキサグラム・タロット 共通スタイル */
+      :root {
+        /* 色: 夜空(背景) */
+        --c-bg: #141a33;
+        --c-bg-2: #1d2547;
+        --c-bg-3: #283160;
+        --c-on-bg: #ece6d6;
+        --c-on-bg-muted: #a9b0cc;
+        --c-line-dark: #3a4473;
+        /* 色: 金(アクセント) */
+        --c-gold: #d4b062;
+        --c-gold-strong: #e6c67f;
+        --c-gold-soft: rgba(212, 176, 98, 0.18);
+        --c-on-gold: #1c1830;
+        /* 色: 生成り(カード・パネル) */
+        --c-paper: #f6f0e1;
+        --c-paper-2: #ebe3cf;
+        --c-ink: #2a2438;
+        --c-ink-muted: #4d4660;
+        --c-paper-line: #d8ceb6;
+        /* 色: 状態 */
+        --c-rev: #8c3a6b;
+        --c-rev-soft: #f3dfe9;
+        --c-disabled-bg: #3a3f58;
+        --c-disabled-text: #9a9db0;
+        --c-error: #b3261e;
+        --c-focus: #f2d58e;
+        /* 余白 */
+        --sp-1: 4px;
+        --sp-2: 8px;
+        --sp-3: 12px;
+        --sp-4: 16px;
+        --sp-5: 24px;
+        --sp-6: 32px;
+        /* 余白の3段階(SPEC A16)。全画面でこれを使う */
+        --space-block: 24px; /* ブロックどうし */
+        --space-row: 16px; /* ブロック内の段どうし */
+        --space-item: 8px; /* タグや小さな部品どうし */
+        --space-heading: 40px; /* 見出しの上(下は --space-row) */
+        --pad-block: 20px; /* 生成り色のブロックの内側 */
+        /* 角丸 */
+        --r-sm: 6px;
+        --r-md: 10px;
+        --r-lg: 16px;
+        --r-full: 999px;
+        /* 文字 */
+        --font: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", "Meiryo",
+          sans-serif;
+        --font-title: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP",
+          serif;
+        --fs-xs: 11px;
+        --fs-sm: 13px;
+        --fs-md: 15px;
+        --fs-lg: 17px;
+        --fs-xl: 20px;
+        --lh: 1.8;
+        /* 寸法 */
+        --w-max: 480px;
+        --h-header: 52px;
+        --h-tabbar: 0px; /* タブなし(A2) */
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        font-size: var(--fs-md);
+        line-height: var(--lh);
+        color: var(--c-on-bg);
+        background-color: var(--c-bg);
+        background-image: radial-gradient(
+            1px 1px at 20% 30%,
+            rgba(236, 230, 214, 0.35) 50%,
+            transparent 51%
+          ),
+          radial-gradient(
+            1px 1px at 70% 15%,
+            rgba(236, 230, 214, 0.25) 50%,
+            transparent 51%
+          ),
+          radial-gradient(
+            1.5px 1.5px at 85% 60%,
+            rgba(212, 176, 98, 0.35) 50%,
+            transparent 51%
+          ),
+          radial-gradient(
+            1px 1px at 40% 80%,
+            rgba(236, 230, 214, 0.2) 50%,
+            transparent 51%
+          );
+        background-size: 180px 180px, 240px 240px, 300px 300px, 210px 210px;
+        min-height: 100vh;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      a {
+        color: var(--c-gold-strong);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--c-focus);
+        outline-offset: 2px;
+      }
+      /* ---------- 骨組み ---------- */
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: var(--h-header);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sp-2);
+        background: rgba(20, 26, 51, 0.94);
+        border-bottom: 1px solid var(--c-line-dark);
+      }
+      .app-header__mark {
+        width: 22px;
+        height: 22px;
+        color: var(--c-gold);
+      }
+      .app-header__title {
+        font-family: var(--font-title);
+        font-size: var(--fs-lg);
+        letter-spacing: 0.08em;
+        color: var(--c-on-bg);
+      }
+      .page {
+        max-width: var(--w-max);
+        margin: 0 auto;
+        padding: var(--sp-4) var(--sp-4)
+          calc(var(--h-tabbar) + var(--sp-6) + env(safe-area-inset-bottom));
+      }
+      .page > * + * {
+        margin-top: var(--space-block);
+      }
+      .page > .section-title,
+      .page > .section {
+        margin-top: var(--space-heading);
+      }
+      .page > :first-child {
+        margin-top: 0;
+      }
+      .page > .section-title + *,
+      .page > .section-desc + * {
+        margin-top: var(--space-row);
+      }
+      .page > .section-title + .section-desc {
+        margin-top: var(--space-item);
+      }
+      /* 見出しつきのまとまり */
+      .section > * + * {
+        margin-top: var(--space-row);
+      }
+      .section > .section-title + .section-desc {
+        margin-top: var(--space-item);
+      }
+      .section-desc {
+        font-size: var(--fs-sm);
+        color: var(--c-on-bg-muted);
+      }
+      /* ---------- 文字 ---------- */
+      .page-title {
+        font-family: var(--font-title);
+        font-size: var(--fs-xl);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .section-title {
+        font-size: var(--fs-md);
+        font-weight: 700;
+        color: var(--c-gold-strong);
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+      .section-title::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg);
+        background: var(--c-gold);
+      }
+      .panel:not(.panel--dark) .section-title {
+        color: #7a5a1c;
+      }
+      .panel:not(.panel--dark) .section-title::before {
+        background: #9a7428;
+      }
+      .muted {
+        color: var(--c-on-bg-muted);
+      }
+      .panel .muted {
+        color: var(--c-ink-muted);
+      }
+      .small {
+        font-size: var(--fs-sm);
+      }
+      .xsmall {
+        font-size: var(--fs-xs);
+      }
+      /* ---------- ボタン ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sp-2);
+        min-height: 44px;
+        padding: 0 var(--sp-4);
+        border: 1px solid transparent;
+        border-radius: var(--r-md);
+        font-size: var(--fs-md);
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      }
+      .btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .btn--primary {
+        background: var(--c-gold);
+        color: var(--c-on-gold);
+      }
+      .btn--primary:hover {
+        background: var(--c-gold-strong);
+      }
+      .btn--secondary {
+        background: transparent;
+        border-color: var(--c-gold);
+        color: var(--c-gold-strong);
+      }
+      .btn--secondary:hover {
+        background: var(--c-gold-soft);
+      }
+      .panel .btn--secondary {
+        border-color: var(--c-ink-muted);
+        color: var(--c-ink);
+      }
+      .panel .btn--secondary:hover {
+        background: var(--c-paper-2);
+      }
+      .btn--danger {
+        background: transparent;
+        border-color: var(--c-rev);
+        color: var(--c-rev);
+      }
+      .btn--danger:hover {
+        background: var(--c-rev-soft);
+      }
+      .btn--sm {
+        min-height: 36px;
+        padding: 0 var(--sp-3);
+        font-size: var(--fs-sm);
+      }
+      .btn--block {
+        display: flex;
+        width: 100%;
+      }
+      .btn:disabled,
+      .btn[aria-disabled="true"] {
+        background: var(--c-disabled-bg);
+        border-color: transparent;
+        color: var(--c-disabled-text);
+        cursor: not-allowed;
+      }
+      .text-btn {
+        background: none;
+        border: 0;
+        padding: var(--sp-2) var(--sp-1);
+        min-height: 36px;
+        font-size: var(--fs-sm);
+        color: var(--c-on-bg-muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .text-btn:hover {
+        color: var(--c-on-bg);
+      }
+      .text-btn:disabled {
+        color: var(--c-disabled-text);
+        text-decoration: none;
+        cursor: not-allowed;
+      }
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: var(--r-full);
+        background: transparent;
+        cursor: pointer;
+      }
+      .icon-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .icon-btn:hover {
+        background: rgba(127, 127, 127, 0.15);
+      }
+      /* ---------- 入力 ---------- */
+      .field {
+        display: block;
+      }
+      .field__label {
+        display: block;
+        font-size: var(--fs-sm);
+        color: var(--c-on-bg-muted);
+        margin-bottom: var(--sp-1);
+      }
+      .input {
+        width: 100%;
+        min-height: 44px;
+        padding: var(--sp-2) var(--sp-3);
+        border: 1px solid var(--c-line-dark);
+        border-radius: var(--r-md);
+        background: var(--c-bg-2);
+        color: var(--c-on-bg);
+        font: inherit;
+      }
+      .input::placeholder {
+        color: var(--c-on-bg-muted);
+        opacity: 1;
+      }
+      .input:hover {
+        border-color: var(--c-on-bg-muted);
+      }
+      .input:focus {
+        outline: none;
+        border-color: var(--c-gold);
+        box-shadow: 0 0 0 3px var(--c-gold-soft);
+      }
+      .input.is-error {
+        border-color: var(--c-error);
+      }
+      .input:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      /* ---------- 入力状況の行 ---------- */
+      .status-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        font-size: var(--fs-sm);
+      }
+      .status-bar__count strong {
+        font-size: var(--fs-lg);
+        color: var(--c-gold-strong);
+      }
+      .status-bar__actions {
+        display: flex;
+        gap: var(--sp-2);
+      }
+      /* ---------- パネル(生成り) ---------- */
+      .panel {
+        background: var(--c-paper);
+        color: var(--c-ink);
+        border-radius: var(--r-lg);
+        padding: var(--pad-block);
+        box-shadow: var(--shadow);
+      }
+      .panel > * + * {
+        margin-top: var(--space-row);
+      }
+      .panel > .label + * {
+        margin-top: var(--space-item);
+      }
+      .panel__head {
+        display: flex;
+        align-items: baseline;
+        gap: var(--sp-2);
+        flex-wrap: wrap;
+      }
+      .panel__title {
+        font-size: var(--fs-lg);
+        font-weight: 700;
+      }
+      .panel__actions {
+        display: flex;
+        gap: var(--space-item);
+        flex-wrap: wrap;
+      }
+      .panel__actions .btn {
+        flex: 1;
+      }
+      .panel--dark {
+        background: var(--c-bg-2);
+        color: var(--c-on-bg);
+        border: 1px solid var(--c-line-dark);
+        box-shadow: none;
+      }
+      .divider {
+        border: 0;
+        border-top: 1px solid var(--c-paper-line);
+        margin: var(--space-block) 0;
+      }
+      .panel > .divider {
+        margin-top: var(--space-block);
+      }
+      /* 位置の丸数字と名前 */
+      .pos {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 2px;
+        font-weight: 700;
+      }
+      .pos__no {
+        color: var(--c-gold);
+        font-size: 1.15em;
+      }
+      .panel .pos__no {
+        color: #8a6a1f;
+      }
+      /* カード名 */
+      .card-name {
+        display: inline-flex;
+        align-items: baseline;
+        gap: var(--sp-2);
+        flex-wrap: wrap;
+      }
+      .card-name__no {
+        font-family: var(--font-title);
+        color: var(--c-ink-muted);
+      }
+      .card-name__ja {
+        font-family: var(--font-title);
+        font-size: var(--fs-xl);
+        font-weight: 700;
+      }
+      .card-name__en {
+        font-size: var(--fs-xs);
+        color: var(--c-ink-muted);
+        letter-spacing: 0.04em;
+      }
+      /* 正/逆の印 */
+      .mark {
+        display: inline-block;
+        padding: 0 6px;
+        border-radius: var(--r-sm);
+        font-size: var(--fs-xs);
+        font-weight: 700;
+        line-height: 20px;
+        background: var(--c-paper-2);
+        color: var(--c-ink);
+        border: 1px solid var(--c-paper-line);
+        white-space: nowrap;
+      }
+      .mark--rev {
+        background: var(--c-rev);
+        color: #fff;
+        border-color: var(--c-rev);
+      }
+      /* 正位置/逆位置の切替 */
+      .seg {
+        display: inline-grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        padding: 3px;
+        border-radius: var(--r-full);
+        background: var(--c-paper-2);
+        border: 1px solid var(--c-paper-line);
+      }
+      .seg__btn {
+        min-height: 36px;
+        padding: 0 var(--sp-4);
+        border: 0;
+        border-radius: var(--r-full);
+        background: transparent;
+        color: var(--c-ink-muted);
+        font-size: var(--fs-sm);
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .seg__btn:hover {
+        color: var(--c-ink);
+      }
+      .seg__btn[aria-pressed="true"] {
+        background: var(--c-ink);
+        color: var(--c-paper);
+      }
+      .seg__btn--rev[aria-pressed="true"] {
+        background: var(--c-rev);
+        color: #fff;
+      }
+      /* キーワード */
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-item);
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .seg + .tags {
+        margin-top: var(--space-row);
+      }
+      .tag {
+        padding: 3px 12px;
+        border-radius: var(--r-full);
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+        background: var(--c-paper-2);
+        color: var(--c-ink);
+        border: 1px solid var(--c-paper-line);
+      }
+      .tags--rev .tag {
+        background: var(--c-rev-soft);
+        border-color: #e2c3d4;
+      }
+      .tags--sub .tag {
+        font-size: var(--fs-xs);
+        background: #e4e6f2;
+        border-color: #c3c8e0;
+        color: #262b4a;
+      }
+      /* ヒント文 */
+      .hint {
+        padding: var(--space-row) var(--pad-block);
+        border-left: 3px solid var(--c-gold);
+        background: #fbf7ec;
+        border-radius: 0 var(--r-sm) var(--r-sm) 0;
+        font-size: var(--fs-sm);
+      }
+      .hint--rev {
+        border-left-color: var(--c-rev);
+      }
+      /* 小見出し(パネル内の「表すもの」など) */
+      .label {
+        font-size: var(--fs-xs);
+        color: var(--c-ink-muted);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      /* 広げて読む(意味パネルの中) */
+      .expand {
+        margin-top: var(--space-block);
+        padding-top: var(--space-block);
+        border-top: 1px solid var(--c-paper-line);
+      }
+      .panel > .expand {
+        margin-top: var(--space-block);
+      }
+      .expand > * + * {
+        margin-top: var(--space-row);
+      }
+      .expand > .label + * {
+        margin-top: var(--space-item);
+      }
+      .expand__title {
+        font-family: var(--font-title);
+        font-size: var(--fs-lg);
+        font-weight: 700;
+        color: #6b4f16;
+      }
+      .expand__note {
+        font-size: var(--fs-xs);
+        color: var(--c-ink);
+      }
+      /* 場面の切替(4つ並び) */
+      .seg--scene {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        width: 100%;
+      }
+      .seg--scene .seg__btn {
+        padding: 0 2px;
+        white-space: nowrap;
+        font-size: var(--fs-sm);
+      }
+      /* ---------- 向かい合う位置 ---------- */
+      .pair {
+        padding: var(--pad-block);
+        border-radius: var(--r-lg);
+        background: var(--c-paper);
+        color: var(--c-ink);
+        box-shadow: var(--shadow);
+      }
+      .pair > * + * {
+        margin-top: var(--space-row);
+      }
+      .pair__head > * + * {
+        margin-top: var(--space-item);
+      }
+      .pair__title {
+        font-weight: 700;
+      }
+      .pair__title,
+      .pair__note {
+        font-size: var(--fs-md);
+        color: var(--c-ink);
+      }
+      .pair__sides {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: var(--space-item);
+        align-items: stretch;
+      }
+      .pair__arrow {
+        align-self: center;
+        color: #6b4f16;
+        font-size: var(--fs-lg);
+        font-weight: 700;
+      }
+      .pair-card {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-1);
+        padding: var(--space-item) var(--sp-3) var(--sp-3);
+        border: 1px solid var(--c-paper-line);
+        border-top: 3px solid var(--c-gold);
+        border-radius: var(--r-md);
+        background: #fbf7ec;
+        color: var(--c-ink);
+        font-size: var(--fs-sm);
+        text-align: left;
+      }
+      .pair-card.is-rev {
+        border-top-color: var(--c-rev);
+      }
+      .pair-card__name {
+        font-family: var(--font-title);
+        font-size: var(--fs-md);
+        font-weight: 700;
+      }
+      .pair-card__kw {
+        line-height: 1.6;
+      }
+      .pair-card.is-empty {
+        background: transparent;
+        border: 1.5px dashed var(--c-ink-muted);
+      }
+      .pair-card__empty {
+        color: var(--c-ink);
+      }
+      button.pair-card {
+        font: inherit;
+        font-size: var(--fs-sm);
+        cursor: pointer;
+      }
+      button.pair-card:hover {
+        background: var(--c-paper-2);
+      }
+      .pair .pos__no {
+        color: #8a6a1f;
+      }
+      .pair-list {
+        display: grid;
+        gap: var(--space-block);
+      }
+      /* ---------- 六芒星 ---------- */
+      .hexagram {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 100 / 120;
+      }
+      .hexagram__lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        color: var(--c-gold);
+      }
+      .slot {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        transform: translate(-50%, -50%);
+        width: 23%;
+        height: 23%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px;
+        border-radius: var(--r-md);
+        border: 1.5px dashed var(--c-gold);
+        background: rgba(29, 37, 71, 0.92);
+        color: var(--c-on-bg);
+        text-align: center;
+        cursor: pointer;
+        transition: box-shadow 0.15s, transform 0.15s;
+      }
+      .slot:hover {
+        box-shadow: 0 0 0 3px var(--c-gold-soft);
+      }
+      .slot__label {
+        font-size: var(--fs-xs);
+        line-height: 1.3;
+      }
+      .slot__label b {
+        color: var(--c-gold-strong);
+        font-size: var(--fs-md);
+        display: block;
+      }
+      .slot__no {
+        font-family: var(--font-title);
+        font-size: var(--fs-xs);
+        color: var(--c-ink-muted);
+        line-height: 1;
+      }
+      .slot__name {
+        font-family: var(--font-title);
+        font-size: var(--fs-sm);
+        font-weight: 700;
+        line-height: 1.25;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .slot__rev {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        width: 22px;
+        height: 22px;
+        border-radius: var(--r-full);
+        background: var(--c-rev);
+        color: #fff;
+        font-size: var(--fs-xs);
+        font-weight: 700;
+        line-height: 22px;
+      }
+      .slot.is-filled {
+        border: 1.5px solid var(--c-gold);
+        background: var(--c-paper);
+        color: var(--c-ink);
+        justify-content: flex-start;
+      }
+      .slot.is-filled .slot__label {
+        font-size: 10px;
+        color: var(--c-ink-muted);
+      }
+      .slot.is-filled .slot__label b {
+        display: inline;
+        font-size: var(--fs-xs);
+        color: #8a6a1f;
+      }
+      .slot.is-reversed {
+        border-color: var(--c-rev);
+        background: var(--c-rev-soft);
+      }
+      .slot.is-reversed .slot__no,
+      .slot.is-reversed .slot__mark {
+        transform: rotate(180deg);
+      }
+      .slot__mark {
+        width: 14px;
+        height: 14px;
+        color: var(--c-gold);
+        margin-top: auto;
+      }
+      .slot.is-reversed .slot__mark {
+        color: var(--c-rev);
+      }
+      .slot.is-selected {
+        box-shadow: 0 0 0 3px var(--c-gold-strong),
+          0 0 18px rgba(230, 198, 127, 0.6);
+        transform: translate(-50%, -50%) scale(1.06);
+        z-index: 2;
+      }
+      /* ---------- カード選択シート ---------- */
+      .sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+      }
+      .sheet[hidden] {
+        display: none;
+      }
+      .sheet__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(8, 10, 22, 0.6);
+        animation: fade-in 0.2s;
+      }
+      .sheet__body {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 100%;
+        max-width: var(--w-max);
+        max-height: 82vh;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        background: var(--c-bg-2);
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+        border-top: 1px solid var(--c-gold);
+        animation: sheet-up 0.25s ease-out;
+      }
+      .sheet__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        padding: var(--sp-3) var(--sp-2) var(--sp-3) var(--sp-4);
+        border-bottom: 1px solid var(--c-line-dark);
+      }
+      .sheet__title {
+        font-size: var(--fs-md);
+        font-weight: 700;
+      }
+      .sheet__content {
+        overflow-y: auto;
+        padding: var(--sp-4);
+        padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--sp-2);
+      }
+      .card-tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 92px;
+        padding: var(--sp-2) var(--sp-1);
+        border: 1px solid var(--c-paper-line);
+        border-radius: var(--r-md);
+        background: var(--c-paper);
+        color: var(--c-ink);
+        text-align: center;
+        cursor: pointer;
+      }
+      .card-tile:hover {
+        border-color: var(--c-gold);
+        box-shadow: 0 0 0 2px var(--c-gold-soft);
+      }
+      .card-tile__no {
+        font-family: var(--font-title);
+        font-size: var(--fs-xs);
+        color: var(--c-ink-muted);
+      }
+      .card-tile__name {
+        font-family: var(--font-title);
+        font-size: var(--fs-md);
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .card-tile__en {
+        font-size: 10px;
+        color: var(--c-ink-muted);
+        line-height: 1.3;
+      }
+      .card-tile__note {
+        margin-top: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 0 6px;
+        border-radius: var(--r-full);
+      }
+      .card-tile.is-current {
+        border: 2px solid var(--c-gold);
+        background: #fff6dc;
+      }
+      .card-tile.is-current .card-tile__note {
+        background: var(--c-gold);
+        color: var(--c-on-gold);
+      }
+      .card-tile:disabled {
+        background: var(--c-disabled-bg);
+        border-color: transparent;
+        color: var(--c-disabled-text);
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .card-tile:disabled .card-tile__no,
+      .card-tile:disabled .card-tile__en {
+        color: var(--c-disabled-text);
+      }
+      .card-tile:disabled .card-tile__note {
+        background: rgba(0, 0, 0, 0.25);
+        color: #d0d2de;
+      }
+      /* ---------- 確認ダイアログ ---------- */
+      .dialog {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--sp-4);
+      }
+      .dialog[hidden] {
+        display: none;
+      }
+      .dialog__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(8, 10, 22, 0.65);
+        animation: fade-in 0.15s;
+      }
+      .dialog__box {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        padding: var(--sp-5) var(--sp-4) var(--sp-4);
+        border-radius: var(--r-lg);
+        background: var(--c-paper);
+        color: var(--c-ink);
+        box-shadow: var(--shadow);
+      }
+      .dialog__msg {
+        font-size: var(--fs-md);
+        margin-bottom: var(--sp-5);
+      }
+      .dialog__actions {
+        display: flex;
+        gap: var(--sp-2);
+      }
+      .dialog__actions .btn {
+        flex: 1;
+      }
+      /* ---------- 通知 ---------- */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(
+          var(--h-tabbar) + var(--sp-3) + env(safe-area-inset-bottom)
+        );
+        z-index: 70;
+        max-width: calc(min(var(--w-max), 100vw) - 32px);
+        padding: var(--sp-2) var(--sp-4);
+        border-radius: var(--r-full);
+        background: var(--c-paper);
+        color: var(--c-ink);
+        font-size: var(--fs-sm);
+        font-weight: 700;
+        box-shadow: var(--shadow);
+        transform: translate(-50%, 12px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s;
+      }
+      .toast.is-shown {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes sheet-up {
+        from {
+          transform: translate(-50%, 100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      /* ---------- テキストのコピー(A5・A6) ---------- */
+      .copy-area > * + * {
+        margin-top: var(--space-row);
+      }
+      .copy-fallback > * + * {
+        margin-top: var(--space-item);
+      }
+      .copy-fallback[hidden] {
+        display: none;
+      }
+      .copy-fallback__text {
+        display: block;
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        padding: var(--sp-3);
+        line-height: 1.6;
+        resize: vertical;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <span class="app-header__mark"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 2.5 20.2 16.8H3.8Z" />
+          <path d="M12 21.5 3.8 7.2h16.4Z" /></svg></span
+      ><span class="app-header__title">ヘキサグラム・タロット</span>
+    </header>
+    <main class="page">
+      <label class="field">
+        <span class="field__label">質問のメモ</span>
+        <input
+          class="input"
+          id="question"
+          type="text"
+          maxlength="40"
+          autocomplete="off"
+          placeholder="占う質問をメモ(例: 転職すべきか)"
+        />
+      </label>
+      <div class="status-bar" id="status"></div>
+      <div id="hexagram"></div>
+      <div class="copy-area" id="copy-area">
+        <div id="copy-btn"></div>
+        <div class="copy-fallback" id="copy-fallback" hidden>
+          <label class="field__label" for="copy-fallback-text"
+            >コピーできなかったため、下の文を長押しして選択し、コピーしてください</label
+          >
+          <textarea
+            class="input copy-fallback__text"
+            id="copy-fallback-text"
+            rows="11"
+            readonly
+          ></textarea>
+        </div>
+      </div>
+      <section class="panel" id="meaning" aria-live="polite"></section>
+      <section class="section" id="pair-area" hidden>
+        <h2 class="section-title" id="pair-title"></h2>
+        <div id="pair-body"></div>
+      </section>
+    </main>
+    <div class="sheet" id="card-sheet" hidden>
+      <div class="sheet__backdrop" data-close></div>
+      <div
+        class="sheet__body"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sheet-title"
+      >
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="sheet-title"></h2>
+          <button type="button" class="icon-btn" data-close aria-label="閉じる">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M4 4l12 12M16 4L4 16"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="sheet__content">
+          <div class="card-grid" id="card-grid"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      /* ヘキサグラム・タロット(スプレッド単体・1ファイル版)
+   このファイルだけで動く。外部への通信や読み込みはしない。
+   並び: データ → 保存 → 状態の更新 → 表示用の値 → 部品 → 画面の処理 */
+      (function () {
+        "use strict";
+        /* ===== データ =====
+     ここを直すとカードの意味が変わる。POSITIONS は位置、PAIRS は向かい合う組、
+     CARDS は22枚のキーワードと意味、EXTRA は「広げて読む」の場面別の読みなど。
+     文字の前後の " や , を消さないように直すこと。 */
+        var POSITIONS = [
+          {
+            id: 1,
+            short: "過去",
+            name: "過去",
+            meaning: "問題の原因や、これまでの経緯",
+            question: "何が今の状況を作ったか",
+            x: 50,
+            y: 13.33,
+          },
+          {
+            id: 2,
+            short: "現在",
+            name: "現在",
+            meaning: "今の状況や、質問者が置かれている立場",
+            question: "今どうなっているか",
+            x: 88.1,
+            y: 68.33,
+          },
+          {
+            id: 3,
+            short: "近未来",
+            name: "近未来",
+            meaning: "このまま進んだときに近いうちに起こること",
+            question: "この先どうなりそうか",
+            x: 11.9,
+            y: 68.33,
+          },
+          {
+            id: 4,
+            short: "対策",
+            name: "対策",
+            meaning: "取るべき行動や心がまえ（アドバイス）",
+            question: "どうすればよいか",
+            x: 50,
+            y: 86.67,
+          },
+          {
+            id: 5,
+            short: "周囲",
+            name: "周囲の状況",
+            meaning: "周りの人や環境、相手の気持ち",
+            question: "周りはどう動いているか",
+            x: 88.1,
+            y: 31.67,
+          },
+          {
+            id: 6,
+            short: "本音",
+            name: "質問者の本音",
+            meaning: "質問者自身の本当の気持ちや願望、潜在意識",
+            question: "自分は本当はどうしたいか",
+            x: 11.9,
+            y: 31.67,
+          },
+          {
+            id: 7,
+            short: "結果",
+            name: "最終結果",
+            meaning: "全体をふまえた結論",
+            question: "最終的にどこへ向かうか",
+            x: 50,
+            y: 50,
+          },
+        ];
+        var PAIRS = [
+          { a: 1, b: 4, note: "過去の原因に対して、どう手を打つか" },
+          { a: 2, b: 6, note: "表の状況と、内心のずれ" },
+          { a: 3, b: 5, note: "周囲の動きが未来にどう影響するか" },
+        ];
+        var RESULT_NOTE = "⑦は④対策を実行した場合の結果として読むと実用的です";
+        function c(no, name, en, uk, um, rk, rm) {
+          return {
+            no: no,
+            name: name,
+            en: en,
+            upright: { keywords: uk, meaning: um },
+            reversed: { keywords: rk, meaning: rm },
+          };
+        }
+        var CARDS = [
+          c(
+            0,
+            "愚者",
+            "The Fool",
+            ["自由", "始まり", "冒険", "可能性"],
+            "先入観なく新しい一歩を踏み出せる。型にはまらない発想が道を開く。",
+            ["無計画", "軽率", "現実逃避"],
+            "勢いだけで動いて失敗しやすい。足元を確認する必要がある。"
+          ),
+          c(
+            1,
+            "魔術師",
+            "The Magician",
+            ["創造", "始動", "才能", "自信"],
+            "必要な力と道具はそろっている。自分から動けば物事が形になる。",
+            ["空回り", "準備不足", "ごまかし"],
+            "能力を生かしきれていない。口先だけになったり、迷ったりしている。"
+          ),
+          c(
+            2,
+            "女教皇",
+            "The High Priestess",
+            ["直感", "知性", "冷静", "神秘"],
+            "感情に流されず、静かに見きわめるとき。直感が正しい答えを知っている。",
+            ["神経質", "閉鎖的", "不安"],
+            "考えすぎて心を閉ざしている。批判的になりやすい。"
+          ),
+          c(
+            3,
+            "女帝",
+            "The Empress",
+            ["豊かさ", "愛情", "実り", "母性"],
+            "満たされた状態で、愛情や成果が実を結ぶ。受け入れることで豊かになる。",
+            ["過剰", "依存", "停滞"],
+            "甘えや贅沢で物事がゆるんでいる。与えすぎたり、求めすぎたりしている。"
+          ),
+          c(
+            4,
+            "皇帝",
+            "The Emperor",
+            ["支配", "安定", "責任", "リーダーシップ"],
+            "意志と行動力で状況をコントロールできる。土台を固めるとき。",
+            ["独断", "傲慢", "不安定"],
+            "力で押し通そうとして反発を招く。あるいは主導権を失っている。"
+          ),
+          c(
+            5,
+            "教皇",
+            "The Hierophant",
+            ["信頼", "教え", "伝統", "援助"],
+            "信頼できる人や正攻法が助けになる。ルールや道徳に沿うのがよい。",
+            ["形式主義", "孤立", "不信"],
+            "古いやり方に縛られている。助言が得られなかったり、合わなかったりする。"
+          ),
+          c(
+            6,
+            "恋人",
+            "The Lovers",
+            ["選択", "調和", "結びつき", "喜び"],
+            "心が通い合う関係にある。直感に従った選択が良い結果を生む。",
+            ["迷い", "誘惑", "不一致"],
+            "決断できずに揺れている。目先の楽しさに流されやすい。"
+          ),
+          c(
+            7,
+            "戦車",
+            "The Chariot",
+            ["前進", "勝利", "意志", "行動"],
+            "迷わず進めば勝ち取れる。勢いを味方につけるとき。",
+            ["暴走", "挫折", "方向違い"],
+            "気持ちばかり先走って制御できない。進む方向を見直すとき。"
+          ),
+          c(
+            8,
+            "力",
+            "Strength",
+            ["忍耐", "勇気", "内なる強さ", "調和"],
+            "力ずくではなく、根気と思いやりで困難を乗りこえられる。",
+            ["弱気", "自信喪失", "甘え"],
+            "自分を信じきれず、流されたり投げ出したりしやすい。"
+          ),
+          c(
+            9,
+            "隠者",
+            "The Hermit",
+            ["内省", "探求", "慎重", "孤独"],
+            "一人で考える時間が答えをくれる。焦らず本質を見つめるとき。",
+            ["閉じこもり", "頑固", "孤立"],
+            "心を閉ざしすぎて、助けや機会を逃している。"
+          ),
+          c(
+            10,
+            "運命の輪",
+            "Wheel of Fortune",
+            ["転機", "チャンス", "好転", "流れ"],
+            "状況が良い方へ動き出す。タイミングをつかむとき。",
+            ["すれ違い", "悪循環", "停滞"],
+            "タイミングが合わない。流れに逆らわず、待つのが得策。"
+          ),
+          c(
+            11,
+            "正義",
+            "Justice",
+            ["公正", "バランス", "判断", "誠実"],
+            "客観的に判断すれば、正当な結果が得られる。物事が筋道どおりに進む。",
+            ["不公平", "偏り", "優柔不断"],
+            "判断がかたよっていたり、不当な扱いを受けたりしている。"
+          ),
+          c(
+            12,
+            "吊るされた男",
+            "The Hanged Man",
+            ["試練", "忍耐", "視点の転換", "奉仕"],
+            "今は動けないが、この経験に意味がある。見方を変えると道が見える。",
+            ["徒労", "自己犠牲", "執着"],
+            "報われない我慢を続けている。こだわりを手放すとき。"
+          ),
+          c(
+            13,
+            "死神",
+            "Death",
+            ["終わり", "変化", "再出発", "区切り"],
+            "ひとつの物事が終わり、新しい段階へ移る。区切りをつけるとき。",
+            ["未練", "停滞", "再生の兆し"],
+            "終わらせるべきことを引きずっている。ゆっくり立ち直りに向かう面もある。"
+          ),
+          c(
+            14,
+            "節制",
+            "Temperance",
+            ["調和", "節度", "中庸", "融合"],
+            "異なるものがうまく混ざり合う。無理なく自然体で進めばよい。",
+            ["不調和", "浪費", "極端"],
+            "バランスが崩れている。やりすぎ、または足りなさに注意。"
+          ),
+          c(
+            15,
+            "悪魔",
+            "The Devil",
+            ["誘惑", "執着", "束縛", "欲望"],
+            "欲や依存に縛られて抜け出せない。自分を縛っているものに気づくとき。",
+            ["解放", "断ち切り", "覚醒"],
+            "悪い縁や習慣から抜け出すチャンスがある。"
+          ),
+          c(
+            16,
+            "塔",
+            "The Tower",
+            ["崩壊", "衝撃", "突然の変化", "解放"],
+            "予想外の出来事で状況が一変する。壊れることで本当の土台が見える。",
+            ["緊迫", "不安定", "小さな崩れ"],
+            "崩壊の一歩手前にある。あるいは被害が小さく済む。"
+          ),
+          c(
+            17,
+            "星",
+            "The Star",
+            ["希望", "願い", "ひらめき", "癒し"],
+            "未来に明るい見通しがある。理想を持ち続けることで道が開ける。",
+            ["失望", "悲観", "高すぎる理想"],
+            "希望を見失いかけている。理想と現実の差に落ちこみやすい。"
+          ),
+          c(
+            18,
+            "月",
+            "The Moon",
+            ["不安", "曖昧", "幻想", "隠れたもの"],
+            "先が見えず、迷いや誤解が生じやすい。見えていない事実がある。",
+            ["不安が晴れる", "真実の発覚"],
+            "もやが晴れて状況がはっきりしてくる。隠れていたことが表に出る。"
+          ),
+          c(
+            19,
+            "太陽",
+            "The Sun",
+            ["成功", "喜び", "明るさ", "生命力"],
+            "物事がうまくいき、素直に楽しめる。堂々と表に出てよいとき。",
+            ["不調", "延期", "空元気"],
+            "喜びが一時的だったり、遅れたりする。無理な明るさに注意。"
+          ),
+          c(
+            20,
+            "審判",
+            "Judgement",
+            ["復活", "決断", "目覚め", "報い"],
+            "過去の努力が報われる。再挑戦や大切な決断のとき。",
+            ["後悔", "保留", "再起不能感"],
+            "決断できずにチャンスを逃しやすい。過去にとらわれている。"
+          ),
+          c(
+            21,
+            "世界",
+            "The World",
+            ["完成", "達成", "統合", "ゴール"],
+            "物事が満足のいく形で完結する。ひとつのサイクルが終わる。",
+            ["未完成", "あと一歩", "停滞"],
+            "完成目前で足踏みしている。最後の詰めが甘い。"
+          ),
+        ];
+        /* ===== 広げて読むデータ(モックで追加。SPEC A14) ===== */
+        /* 正逆それぞれ [仕事・学業, 恋愛, 人間関係, お金, アドバイス, 連想される言葉(「・」区切り)] */
+        var SCENES = [
+          { id: "work", label: "仕事・学業" },
+          { id: "love", label: "恋愛" },
+          { id: "people", label: "人間関係" },
+          { id: "money", label: "お金" },
+        ];
+        var EXTRA = [];
+        function e(no, symbol, up, rev) {
+          EXTRA[no] = { symbol: symbol, upright: up, reversed: rev };
+        }
+        e(
+          0,
+          "崖のふちを軽やかに歩く若者と白い犬。恐れのない純粋さと、未知への旅立ちを表す。",
+          [
+            "新しい分野や未経験の仕事に挑みやすい時期。経験の浅さより柔軟さが生きる。",
+            "形にとらわれない自由な関係が始まりやすい。素直な好奇心が出会いを呼ぶ。",
+            "肩書きにこだわらず、気軽に人と打ち解けられる。新しい輪に入りやすい。",
+            "思いがけない使い道に出会いやすい。楽しむ分と残す分を分けておくとよい。",
+            "完璧な準備を待たず、まず小さく一歩を踏み出してみる。",
+            "身軽さ・好奇心・旅立ち",
+          ],
+          [
+            "計画や確認が足りず、ミスや手戻りが起きやすい。締め切りと手順を見直す。",
+            "気分で動いて相手を振り回しやすい。約束や責任を軽く扱わないこと。",
+            "悪気のない言動が軽く見られやすい。場の空気を一度確かめるとよい。",
+            "衝動的な出費や見通しのない買い物に注意。使う前に一晩おいて考える。",
+            "動く前に、足元と行き先を一度だけ確かめる。",
+            "気まぐれ・逃げ腰・不注意",
+          ]
+        );
+        e(
+          1,
+          "杖を天に掲げ、机に四つの道具を並べた魔術師。意志と手段がそろい、形にする力を表す。",
+          [
+            "企画や提案を自分から始めると通りやすい。持っている技術を出し切るとき。",
+            "自分から声をかけるとうまく進む。会話や表現の工夫が魅力になる。",
+            "話し方や伝え方がさえ、周りを動かしやすい。橋渡し役にも向いている。",
+            "自分の技術や工夫が収入につながりやすい。小さな挑戦から始めるとよい。",
+            "頭の中の案を、今日のうちに一つ形にしてみる。",
+            "器用さ・きっかけ・表現力",
+          ],
+          [
+            "準備不足のまま手を広げ、成果が出にくい。得意分野に絞って進めるとよい。",
+            "言葉だけが先走り、気持ちが伝わりにくい。行動で示すことが大切。",
+            "調子のよい話や駆け引きに注意。自分も言いすぎないようにする。",
+            "うまい話や根拠のない儲け話は避ける。手元の計画を固めるとき。",
+            "手を広げず、確実にできることから始める。",
+            "口先・迷走・未熟さ",
+          ]
+        );
+        e(
+          2,
+          "二本の柱の間で書物を抱いて座る女性。表に出ない知恵と、静かな見きわめを表す。",
+          [
+            "調査や分析、学習で力を発揮できる。周りに流されず冷静に判断できる。",
+            "距離を保った落ち着いた関係。言葉にしない思いを丁寧に感じ取るとよい。",
+            "深入りせず、ほどよい距離で信頼を得られる。聞き役として頼られる。",
+            "情報をよく調べてから判断できる。地道な管理が安心につながる。",
+            "答えを急がず、静かに自分の直感に耳を傾ける。",
+            "洞察・静けさ・学び",
+          ],
+          [
+            "細かい点が気になり、判断が遅れやすい。完璧を求めすぎないこと。",
+            "相手を疑ったり、気持ちを閉ざしたりしやすい。素直に話す場を持つ。",
+            "批判的な目が強くなり、周りと距離ができやすい。まず相手の話を聞く。",
+            "心配が先に立ち、必要な出費までためらいやすい。優先順位を決める。",
+            "考えすぎたら、信頼できる人に一度話してみる。",
+            "疑い・緊張・殻にこもる",
+          ]
+        );
+        e(
+          3,
+          "実った麦畑の中でくつろぐ女性。自然の恵みと、育てて実らせる力を表す。",
+          [
+            "積み重ねてきた仕事が実を結ぶ。人を育てる役目や創作にも向いている。",
+            "愛情に満たされ、安心できる関係を築ける。相手を受け入れる余裕がある。",
+            "面倒見のよさが慕われ、周りに自然と人が集まってくる。",
+            "収入や蓄えに恵まれやすい。暮らしを心地よくする出費は生きる。",
+            "自分を満たすことを後回しにせず、受け取ることも大切にする。",
+            "育む・恵み・やすらぎ",
+          ],
+          [
+            "居心地のよさに慣れ、仕事がだれやすい。目標を引き締め直すとき。",
+            "尽くしすぎたり、相手に甘えすぎたりしやすい。適度な距離を保つ。",
+            "世話の焼きすぎや、頼られすぎで疲れやすい。断ることも必要。",
+            "ぜいたくや付き合いの出費がふくらみやすい。先に予算を決めておく。",
+            "与えすぎ・求めすぎに気づき、ほどよい加減に戻す。",
+            "甘やかし・浪費・だらけ",
+          ]
+        );
+        e(
+          4,
+          "石の玉座に座り、王笏を持つ王。秩序を作り、責任を持って治める力を表す。",
+          [
+            "責任ある立場を任されやすい。計画を立てて主導すると成果が出る。",
+            "頼りがいのある関係を築ける。将来を見すえた話を進めやすい。",
+            "まとめ役として信頼される。筋の通った態度が支持を得る。",
+            "計画的な管理で基盤が安定する。長期の目標を立てるのに向く。",
+            "決めるべきことは自分で決め、最後まで責任を持つ。",
+            "統率・基盤・決断力",
+          ],
+          [
+            "強引な進め方が反発を招きやすい。周りの意見を聞く余地を残す。",
+            "相手を思いどおりにしようとして、すれ違いやすい。",
+            "上下関係や主導権争いで、ぎくしゃくしやすい。",
+            "見栄や勢いでの大きな出費に注意。管理がゆるみやすい。",
+            "押し通す前に、相手の言い分を一度聞く。",
+            "頑固・威圧・空回り",
+          ]
+        );
+        e(
+          5,
+          "二人の弟子に教えを説く教皇。伝統や教え、信頼できる導き手を表す。",
+          [
+            "上司や先輩の助言が役に立つ。決まった手順を守ると評価される。",
+            "誠実で、周りにも認められる関係を育てやすい。",
+            "信頼できる相談相手に恵まれる。礼儀を大切にすると縁が深まる。",
+            "堅実な方法や専門家の意見に従うと安心できる。",
+            "迷ったら、信頼できる人や基本に立ち返って相談する。",
+            "導き・良識・誠実さ",
+          ],
+          [
+            "前例や上下関係が壁になりやすい。上司の理解を得にくい。",
+            "価値観や周りの常識が合わず、すれ違いやすい。",
+            "形だけの付き合いや、的外れな助言に疲れやすい。",
+            "勧められた方法をうのみにせず、自分で確かめる。",
+            "型どおりの答えにこだわらず、別の相談相手を探す。",
+            "前例主義・ずれた助言・縛り",
+          ]
+        );
+        e(
+          6,
+          "天使の祝福を受けて向かい合う男女。心からの結びつきと、自分で選ぶことを表す。",
+          [
+            "気の合う仲間と協力して進められる。やりたいことを選ぶと意欲がわく。",
+            "気持ちが通じ合い、関係が深まりやすい。楽しい時間を共有できる。",
+            "価値観の合う人とのつながりが広がる。協力関係を結びやすい。",
+            "好きなことへの出費が満足につながる。共同の計画も進めやすい。",
+            "損得よりも、心が動くほうを素直に選ぶ。",
+            "共感・ときめき・合意",
+          ],
+          [
+            "方針が定まらず、選択を先送りしやすい。優先順位を決めるとよい。",
+            "気持ちが揺れたり、その場の雰囲気に流されたりしやすい。本心を確かめる。",
+            "意見の食い違いや、誰にでも合わせすぎることで疲れやすい。",
+            "その場の楽しさで出費がかさみやすい。使い道を決めておく。",
+            "迷ったら、本当に大切にしたいものを一つ書き出す。",
+            "優柔不断・気移り・すれ違い",
+          ]
+        );
+        e(
+          7,
+          "白と黒のスフィンクスを従えて進む戦車。相反する力をまとめ、前へ進む意志を表す。",
+          [
+            "目標に向けて一気に進められる。競争や交渉にも強い時期。",
+            "積極的に動くと関係が進む。迷わず気持ちを伝えるとよい。",
+            "周りを引っ張る役回りで力を発揮できる。",
+            "目標額に向けて行動すると、結果が出やすい。",
+            "目標を一つに定め、迷わず進む。",
+            "推進力・突破・勢い",
+          ],
+          [
+            "焦って先走り、計画が崩れやすい。進め方を見直すとき。",
+            "自分の気持ちばかり押しつけ、相手がついてこない。",
+            "強引さが反感を買いやすい。協力を得る姿勢を忘れずに。",
+            "勢いでの出費や、無理な勝負は避ける。",
+            "いったん止まり、進む方向と速さを確かめ直す。",
+            "焦り・空転・衝突",
+          ]
+        );
+        e(
+          8,
+          "ライオンの口を静かに押さえる女性。力でねじ伏せず、やさしさで制する強さを表す。",
+          [
+            "粘り強く取り組めば、難しい課題も乗りこえられる。",
+            "思いやりと忍耐で、関係を穏やかに育てられる。",
+            "難しい相手とも、寛容な態度で信頼関係を築ける。",
+            "こつこつ続ける節約や積み立てが力になる。",
+            "力みを抜き、根気よく相手や自分と向き合う。",
+            "粘り強さ・寛容・自制",
+          ],
+          [
+            "自信が持てず、実力を出し切れない。小さな成功を積み重ねるとよい。",
+            "相手に合わせすぎたり、感情を抑えきれなかったりしやすい。",
+            "言いたいことを飲みこみ、無理を重ねやすい。",
+            "我慢が続かず、反動の出費が出やすい。無理のない計画にする。",
+            "小さくてもできたことを数え、自分を信じる材料にする。",
+            "気後れ・投げやり・感情的",
+          ]
+        );
+        e(
+          9,
+          "ランプを掲げて山頂に立つ老人。ランプは内なる知恵、杖は積み重ねた経験を表す。",
+          [
+            "目先の成果より専門性を深める時期。一人で調べ考える作業がはかどる。",
+            "急がず相手との距離を保つ時期。自分の気持ちを見つめ直すと答えが出る。",
+            "大勢より、少数の信頼できる人との静かな交流が支えになる。",
+            "衝動買いを控え、本当に必要なものを見きわめるとよい。",
+            "決断の前に、一人で考える時間を確保する。",
+            "沈黙・内なる光・経験の知恵",
+          ],
+          [
+            "一人で抱え込み、相談や連携が不足しやすい。外の意見を取り入れる。",
+            "心を閉ざし、相手との距離が開きやすい。小さく気持ちを伝えてみる。",
+            "人づきあいを避けがちで、孤立感を深めやすい。",
+            "情報が足りないまま判断しやすい。人の知恵も借りるとよい。",
+            "閉じこもりすぎず、信頼できる一人に声をかける。",
+            "偏屈・引きこもり・視野の狭さ",
+          ]
+        );
+        e(
+          10,
+          "回り続ける輪と、その四隅の生き物。物事は巡り、変化は止められないことを表す。",
+          [
+            "異動や新しい話など、流れが変わる機会が来る。声がかかったら乗るとよい。",
+            "出会いや関係の進展のタイミングが巡ってくる。",
+            "偶然の再会や紹介から、良いつながりが生まれる。",
+            "臨時収入など、お金の巡りが良くなる。",
+            "来た流れを逃さず、早めに動く。",
+            "巡り合わせ・タイミング・幸運",
+          ],
+          [
+            "予定が噛み合わず、話が進みにくい。焦らず次の機会を待つ。",
+            "タイミングがずれて、すれ違いやすい。無理に動かず様子を見る。",
+            "誤解や行き違いが重なりやすい。確認をこまめにするとよい。",
+            "収支の波が大きくなりやすい。予備の資金を残しておく。",
+            "流れが悪いときは無理に動かず、準備に回る。",
+            "間の悪さ・足踏み・行き違い",
+          ]
+        );
+        e(
+          11,
+          "剣と天秤を持って座る女神。公平な判断と、行いに見合った結果を表す。",
+          [
+            "公正な評価が得られる。契約や手続きは筋道どおり進む。",
+            "対等で誠実な関係を築ける。話し合いで結論を出しやすい。",
+            "公平な態度が信頼される。もめごとの仲裁にも向いている。",
+            "収支のつり合いがとれる。契約や書類をきちんと確認するとよい。",
+            "感情を脇に置き、事実をもとに判断する。",
+            "客観性・つり合い・けじめ",
+          ],
+          [
+            "評価に不満を感じやすい。判断の材料が偏っていないか見直す。",
+            "一方だけが我慢する関係になりやすい。対等さを取り戻す。",
+            "えこひいきや、不公平な扱いが気になりやすい。",
+            "契約や支払いの条件をよく確かめる。損な取り決めに注意。",
+            "自分の都合だけで判断していないか、一度振り返る。",
+            "不均衡・迷い・不当",
+          ]
+        );
+        e(
+          12,
+          "片足を木に吊られ、穏やかな顔で逆さになる男。立場を変えて見ることで得る気づきを表す。",
+          [
+            "思うように動けないが、学びや下積みが後で生きる時期。",
+            "すぐに進展しなくても、相手を思って待つ時間が関係を深める。",
+            "相手の立場に立つと、見えなかった事情が分かる。",
+            "今は大きく動かず、出費を抑えて様子を見るとよい。",
+            "動けない時間を、見方を変えて考える機会にする。",
+            "待機・気づき・受容",
+          ],
+          [
+            "報われない努力を続けて疲れやすい。やり方を変えるとき。",
+            "一方的な我慢や尽くしすぎで、苦しくなりやすい。",
+            "頼まれごとを断れず、負担が増えやすい。",
+            "取り戻そうとして、さらに損を広げないよう注意する。",
+            "続けるだけの我慢なら、手放す選択も考える。",
+            "我慢の限界・意地・疲れ",
+          ]
+        );
+        e(
+          13,
+          "白い馬に乗って進む骸骨の騎士と、昇る朝日。ひとつの終わりと、その先の始まりを表す。",
+          [
+            "部署の異動や担当の交代など、区切りの時期。新しい役割へ移る。",
+            "関係の形が変わる節目。終わりにも、次の段階への移行にもなりうる。",
+            "合わなくなった縁が自然に離れ、新しい関係に入れ替わる。",
+            "古い契約や習慣を見直し、お金の流れを切り替えるとよい。",
+            "終わったことに区切りをつけ、次のための場所を空ける。",
+            "節目・手放し・転換",
+          ],
+          [
+            "変えるべきやり方を続け、停滞しやすい。少しずつ手を入れる。",
+            "過去の関係や思い出に、気持ちが残っている。",
+            "気の進まない付き合いを、惰性で続けやすい。",
+            "不要な支払いや契約を見直さずにいる。整理から始めるとよい。",
+            "一度に変えようとせず、小さな区切りを一つつける。",
+            "引きずり・惰性・ゆるやかな回復",
+          ]
+        );
+        e(
+          14,
+          "二つの杯の間で水を移し替える天使。異なるものを混ぜ、ちょうどよい加減を作ることを表す。",
+          [
+            "意見の違う人の間を取りもつ役目がうまくいく。両立と調整が鍵になる。",
+            "穏やかで安定した関係を育てられる。無理に合わせすぎないこと。",
+            "立場の違う人とも、自然に歩み寄れる。",
+            "収入と支出のバランスが取れている。極端な使い方を避ける。",
+            "白黒をつけず、無理のない配分で少しずつ進める。",
+            "バランス・調整・自然体",
+          ],
+          [
+            "仕事の量や役割の偏りで、無理がたまりやすい。配分を見直す。",
+            "どちらかが合わせすぎて、つり合いが崩れやすい。",
+            "歩み寄りがうまくいかず、話がかみ合いにくい。",
+            "使いすぎ、または切り詰めすぎに注意する。",
+            "やりすぎている所と足りない所を書き出し、少しずつならす。",
+            "偏り・無理・ちぐはぐ",
+          ]
+        );
+        e(
+          15,
+          "鎖でつながれた男女と、その上に座る悪魔。欲や思い込みに自ら縛られている状態を表す。",
+          [
+            "惰性や義務感で今の環境から離れにくい。条件だけで縛られていないか見直す。",
+            "強く惹かれるが、執着や依存になりやすい関係。",
+            "断れない付き合いや、しがらみに縛られやすい。",
+            "浪費や借り入れが癖になりやすい。小さな出費の積み重ねに注意。",
+            "自分を縛っているものに気づき、名前をつけてみる。",
+            "依存・しがらみ・甘い罠",
+          ],
+          [
+            "合わない環境や役割から、抜け出す決心がつく。",
+            "執着や無理のある関係から、離れるきっかけがある。",
+            "しがらみの多い縁を整理し、身軽になれる。",
+            "悪い習慣をやめ、お金の使い方を立て直せる。",
+            "やめたいことを一つ決め、今日から手放す。",
+            "卒業・立て直し・身軽さ",
+          ]
+        );
+        e(
+          16,
+          "雷に打たれて崩れる塔と落ちる人。思い込みや作られた構造が一気に壊れることを表す。",
+          [
+            "予定の変更や組織の再編など、急な変化が起きやすい。立て直しの機会にもなる。",
+            "思いがけない出来事で関係が大きく揺れる。本音が表に出る。",
+            "隠れていた問題が表に出て、関係が見直される。",
+            "予定外の出費が起きやすい。予備の資金を確保しておく。",
+            "崩れたものにしがみつかず、残った土台から組み立て直す。",
+            "急展開・揺さぶり・再構築",
+          ],
+          [
+            "組織や計画のほころびが見えている。大きな問題になる前に手を打てる。",
+            "不満や緊張がたまっている。小さな衝突で済むうちに話し合うとよい。",
+            "表面は保たれているが、ぎくしゃくした空気がある。",
+            "予定外の出費に注意。ただし被害は小さく抑えられる。",
+            "崩れかけているものを無理に支え続けず、早めに見直す。",
+            "予兆・緊張・先延ばし",
+          ]
+        );
+        e(
+          17,
+          "星空の下で泉と大地に水を注ぐ女性。希望と、静かに満たされていく癒しを表す。",
+          [
+            "目標がはっきりし、やりたいことへの意欲が戻ってくる。",
+            "理想に近い関係を思い描ける。素直な気持ちが伝わる。",
+            "自然体でいられる人とのつながりが、心を軽くする。",
+            "長い目で立てた計画が、少しずつ実を結び始める。",
+            "思い描く理想を言葉にし、手放さずに持ち続ける。",
+            "理想・回復・希望の兆し",
+          ],
+          [
+            "目標が遠く感じ、意欲が下がりやすい。小さな目標に分けるとよい。",
+            "相手に理想を重ねすぎて、がっかりしやすい。今ある良さにも目を向ける。",
+            "期待しすぎて、残念に感じることが増えやすい。",
+            "見通しの甘い計画に注意。現実的な数字に直す。",
+            "遠い理想を、今日できる一歩に置き換える。",
+            "落胆・自信のゆらぎ・夢見がち",
+          ]
+        );
+        e(
+          18,
+          "月の下で吠える犬と狼、水から這い出るザリガニ。見えない不安と、心の奥の揺れを表す。",
+          [
+            "情報があいまいで判断を誤りやすい。確認と記録をこまめにする。",
+            "相手の気持ちが読めず、不安がふくらみやすい。想像で決めつけない。",
+            "うわさや誤解に振り回されやすい。直接確かめるとよい。",
+            "条件のはっきりしない話には乗らない。契約は内容をよく確認する。",
+            "分からないことをそのままにせず、一つずつ確かめる。",
+            "迷い・誤解・揺らぐ心",
+          ],
+          [
+            "見えなかった問題点がはっきりし、対策を立てやすくなる。",
+            "誤解が解け、相手の本心が見えてくる。",
+            "すれ違いの原因が分かり、関係を立て直せる。",
+            "不明だった出費や条件が明らかになり、整理できる。",
+            "見えてきた事実をもとに、落ち着いて次を決める。",
+            "夜明け・明確化・安堵",
+          ]
+        );
+        e(
+          19,
+          "太陽の下、白馬に乗って旗を掲げる子ども。偽りのない喜びと、生きる力の輝きを表す。",
+          [
+            "努力が認められ、前向きな成果が出る。人前に出る役目にも向く。",
+            "明るく素直な関係を楽しめる。気持ちをまっすぐ伝えてよい。",
+            "周りを明るくし、自然と人が集まる。",
+            "収入や評価に恵まれやすい。楽しみへの出費も生きる。",
+            "遠慮せず、自分らしさを堂々と表に出す。",
+            "祝福・素直さ・活気",
+          ],
+          [
+            "成果が出るまで少し時間がかかる。焦らずに続ける。",
+            "楽しさが続かず、気持ちが空回りしやすい。",
+            "無理に明るく振る舞って疲れやすい。",
+            "予定していた収入が遅れることがある。余裕を持たせておく。",
+            "無理に元気を見せず、休むことも自分に許す。",
+            "遅れ・物足りなさ・疲れ",
+          ]
+        );
+        e(
+          20,
+          "ラッパの音に応えて棺から起き上がる人々。呼びかけへの目覚めと、再び立ち上がることを表す。",
+          [
+            "過去の努力が評価され、再挑戦の機会が来る。",
+            "関係の見直しなど、もう一度向き合う機会がある。",
+            "疎遠だった人とのつながりが戻りやすい。",
+            "以前の頑張りが、形になって返ってくる。",
+            "呼びかけや機会が来たら、迷わず応える。",
+            "再挑戦・呼び声・再評価",
+          ],
+          [
+            "決断を先延ばしし、機会を逃しやすい。期限を決めて判断する。",
+            "過去の関係に気持ちが残り、前に進みにくい。",
+            "昔のいきさつにこだわり、関係が動きにくい。",
+            "過去の失敗を気にして、必要な判断までためらいやすい。",
+            "過去の評価にとらわれず、今の自分で決める。",
+            "ためらい・未練・足踏み",
+          ]
+        );
+        e(
+          21,
+          "月桂樹の輪の中で踊る人と、四隅の生き物。すべてがそろい、ひとつの物語が完結することを表す。",
+          [
+            "取り組みが評価され、望んだ形で区切りがつく。",
+            "関係が満たされ、次の段階へ進める。",
+            "周りと調和し、自分の居場所が定まる。",
+            "目標の額に届き、安定した状態に落ち着く。",
+            "達成を受け止め、次のサイクルの準備をする。",
+            "完結・調和・到達",
+          ],
+          [
+            "完成目前で詰めが甘くなりやすい。最後の確認を丁寧に。",
+            "関係が落ち着く一歩手前。残っている小さな課題を話し合う。",
+            "もう少しでまとまる所で、足並みがそろわない。",
+            "目標の額まであと少し。最後に気を緩めないこと。",
+            "仕上げの一手を惜しまず、最後までやりきる。",
+            "詰めの甘さ・やり残し・足並みの乱れ",
+          ]
+        );
+        var EXTRA_NOTE = "場面別の読み・アドバイスは一般的な解釈の例です";
+        var CIRCLED = ["", "①", "②", "③", "④", "⑤", "⑥", "⑦"];
+        /* ===== 保存(起動時に1回だけ読み、以降は変数 state を正とする) ===== */
+        var KEY = "tarot-hexagram-state-v1";
+        var SCENE_KEY = "tarot-hexagram-scene";
+        var STORAGE_WARNING =
+          "この端末では入力を保存できません。閉じると消えます";
+        var storageWarned = false;
+        function emptyState() {
+          var s = { version: 1, question: "", slots: [] };
+          for (var i = 0; i < 7; i++)
+            s.slots.push({ card: null, reversed: false });
+          return s;
+        }
+        function validState(raw) {
+          if (!raw || typeof raw !== "object") return null;
+          if (raw.version !== 1 || typeof raw.question !== "string")
+            return null;
+          if (!Array.isArray(raw.slots) || raw.slots.length !== 7) return null;
+          var seen = {};
+          var slots = [];
+          for (var i = 0; i < 7; i++) {
+            var x = raw.slots[i];
+            if (!x || typeof x !== "object" || typeof x.reversed !== "boolean")
+              return null;
+            var no = x.card;
+            if (no === null) {
+              slots.push({ card: null, reversed: false });
+              continue;
+            }
+            if (
+              typeof no !== "number" ||
+              !Number.isInteger(no) ||
+              no < 0 ||
+              no > 21
+            )
+              return null;
+            if (seen[no]) return null;
+            seen[no] = true;
+            slots.push({ card: no, reversed: x.reversed });
+          }
+          return {
+            version: 1,
+            question: raw.question.slice(0, 40),
+            slots: slots,
+          };
+        }
+        function loadState() {
+          try {
+            var text = localStorage.getItem(KEY);
+            if (!text) return emptyState();
+            return validState(JSON.parse(text)) || emptyState();
+          } catch (err) {
+            return emptyState();
+          }
+        }
+        var state = loadState();
+        function saveState() {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(state));
+            return true;
+          } catch (err) {
+            if (!storageWarned) {
+              storageWarned = true;
+              toast(STORAGE_WARNING);
+            }
+            return false;
+          }
+        }
+        var sceneMemory = "work";
+        function isScene(v) {
+          return SCENES.some(function (s) {
+            return s.id === v;
+          });
+        }
+        function scene() {
+          var v = null;
+          try {
+            v = localStorage.getItem(SCENE_KEY);
+          } catch (err) {
+            v = null;
+          }
+          if (isScene(v)) return v;
+          return isScene(sceneMemory) ? sceneMemory : "work";
+        }
+        function setScene(id) {
+          if (!isScene(id)) return;
+          sceneMemory = id;
+          try {
+            localStorage.setItem(SCENE_KEY, id);
+          } catch (err) {
+            /* 画面内の値だけで続ける */
+          }
+        }
+        /* ===== 状態の更新(state を変えてから saveState) ===== */
+        function setQuestion(text) {
+          state.question = String(text || "").slice(0, 40);
+          saveState();
+        }
+        function usedAt(no) {
+          for (var i = 0; i < 7; i++)
+            if (state.slots[i].card === no) return i + 1;
+          return null;
+        }
+        function setCard(pos, no) {
+          var other = usedAt(no);
+          if (other !== null && other !== pos) return false;
+          state.slots[pos - 1] = {
+            card: no,
+            reversed: other === pos ? state.slots[pos - 1].reversed : false,
+          };
+          saveState();
+          return true;
+        }
+        function setReversed(pos, reversed) {
+          if (state.slots[pos - 1].card === null) return;
+          state.slots[pos - 1].reversed = !!reversed;
+          saveState();
+        }
+        function clearCard(pos) {
+          state.slots[pos - 1] = { card: null, reversed: false };
+          saveState();
+        }
+        function resetAll() {
+          state = emptyState();
+          saveState();
+        }
+        function filledCount() {
+          return state.slots.filter(function (x) {
+            return x.card !== null;
+          }).length;
+        }
+        /* ===== 表示用の値 ===== */
+        function position(pos) {
+          return POSITIONS[pos - 1];
+        }
+        function circled(pos) {
+          return CIRCLED[pos];
+        }
+        function label(pos, short) {
+          var p = position(pos);
+          return CIRCLED[pos] + (short ? p.short : p.name);
+        }
+        function extra(no, reversed) {
+          var x = EXTRA[no];
+          var a = reversed ? x.reversed : x.upright;
+          return {
+            symbol: x.symbol,
+            scenes: { work: a[0], love: a[1], people: a[2], money: a[3] },
+            advice: a[4],
+            words: a[5].split("・"),
+          };
+        }
+        function reading(pos) {
+          var slot = state.slots[pos - 1];
+          if (slot.card === null) return null;
+          var cd = CARDS[slot.card];
+          var side = slot.reversed ? cd.reversed : cd.upright;
+          return {
+            pos: pos,
+            position: position(pos),
+            card: cd,
+            reversed: slot.reversed,
+            keywords: side.keywords,
+            keywordText: side.keywords.join("・"),
+            meaning: side.meaning,
+            orient: slot.reversed ? "逆位置" : "正位置",
+            mark: slot.reversed ? "（逆）" : "（正）",
+            extra: extra(slot.card, slot.reversed),
+          };
+        }
+        function pairOf(pos) {
+          if (pos === 7) return { other: 4, note: RESULT_NOTE, isResult: true };
+          for (var i = 0; i < PAIRS.length; i++) {
+            if (PAIRS[i].a === pos)
+              return {
+                other: PAIRS[i].b,
+                note: PAIRS[i].note,
+                isResult: false,
+              };
+            if (PAIRS[i].b === pos)
+              return {
+                other: PAIRS[i].a,
+                note: PAIRS[i].note,
+                isResult: false,
+              };
+          }
+          return null;
+        }
+        function hintText(pos) {
+          var r = reading(pos);
+          if (!r) return "";
+          return (
+            "【" +
+            r.position.name +
+            "】" +
+            r.position.question +
+            " → 「" +
+            r.card.name +
+            "」" +
+            r.orient +
+            "：" +
+            r.meaning
+          );
+        }
+        function today() {
+          var d = new Date();
+          return (
+            d.getFullYear() +
+            "/" +
+            String(d.getMonth() + 1).padStart(2, "0") +
+            "/" +
+            String(d.getDate()).padStart(2, "0")
+          );
+        }
+        function copyText() {
+          var lines = ["ヘキサグラム占い（" + today() + "）"];
+          if (state.question) lines.push("質問：" + state.question);
+          lines.push("");
+          for (var pos = 1; pos <= 7; pos++) {
+            var r = reading(pos);
+            lines.push(
+              label(pos) +
+                "：" +
+                (r ? r.card.name + r.mark + r.keywordText : "未入力")
+            );
+          }
+          return lines.join("\n");
+        }
+        /* ===== 部品 ===== */
+        function esc(t) {
+          return String(t).replace(/[&<>"']/g, function (ch) {
+            return {
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[ch];
+          });
+        }
+        var MARK_SVG =
+          '<svg class="slot__mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 L14 13 H2 Z" fill="currentColor"/></svg>';
+        function hexagramHTML(selected) {
+          var html =
+            '<div class="hexagram">' +
+            '<svg class="hexagram__lines" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">' +
+            '<circle cx="50" cy="60" r="44" fill="none" stroke="currentColor" stroke-opacity="0.25" vector-effect="non-scaling-stroke" stroke-width="1"/>' +
+            '<polygon points="50,16 88.1,82 11.9,82" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="1.5"/>' +
+            '<polygon points="50,104 88.1,38 11.9,38" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="1.5"/>' +
+            "</svg>";
+          POSITIONS.forEach(function (p) {
+            var style = ' style="--x:' + p.x + "%;--y:" + p.y + '%"';
+            var slot = state.slots[p.id - 1];
+            var cls = "slot";
+            var head =
+              '<span class="slot__label"><b>' +
+              CIRCLED[p.id] +
+              "</b>" +
+              esc(p.short) +
+              "</span>";
+            var inner;
+            var aria;
+            if (slot.card === null) {
+              inner = head;
+              aria = label(p.id) + "、未入力";
+            } else {
+              var cd = CARDS[slot.card];
+              cls += " is-filled" + (slot.reversed ? " is-reversed" : "");
+              inner =
+                head +
+                '<span class="slot__no">' +
+                cd.no +
+                "</span>" +
+                '<span class="slot__name">' +
+                esc(cd.name) +
+                "</span>" +
+                MARK_SVG +
+                (slot.reversed ? '<span class="slot__rev">逆</span>' : "");
+              aria =
+                label(p.id) +
+                "、" +
+                cd.name +
+                (slot.reversed ? " 逆位置" : " 正位置");
+            }
+            if (selected === p.id) cls += " is-selected";
+            html +=
+              '<button type="button" class="' +
+              cls +
+              '" data-pos="' +
+              p.id +
+              '"' +
+              style +
+              ' aria-label="' +
+              esc(aria) +
+              '"' +
+              (selected === p.id ? ' aria-current="true"' : "") +
+              ">" +
+              inner +
+              "</button>";
+          });
+          return html + "</div>";
+        }
+        function pairCardHTML(pos) {
+          var head =
+            '<span class="pos"><span class="pos__no">' +
+            CIRCLED[pos] +
+            "</span>" +
+            esc(position(pos).name) +
+            "</span>";
+          var r = reading(pos);
+          if (!r) {
+            return (
+              '<button type="button" class="pair-card is-empty" data-open-pos="' +
+              pos +
+              '">' +
+              head +
+              '<span class="pair-card__empty">まだ入っていません</span></button>'
+            );
+          }
+          return (
+            '<div class="pair-card' +
+            (r.reversed ? " is-rev" : "") +
+            '">' +
+            head +
+            '<span class="pair-card__name">' +
+            esc(r.card.name) +
+            ' <span class="mark' +
+            (r.reversed ? " mark--rev" : "") +
+            '">' +
+            r.mark +
+            "</span></span>" +
+            '<span class="pair-card__kw">' +
+            esc(r.keywordText) +
+            "</span></div>"
+          );
+        }
+        function pairHTML(a, b) {
+          var isResult = a === 7 || b === 7;
+          var note = isResult ? RESULT_NOTE : (pairOf(a) || {}).note;
+          var title = isResult
+            ? label(a) + " と " + label(b)
+            : label(a) + " ↔ " + label(b);
+          return (
+            '<div class="pair">' +
+            '<div class="pair__head"><p class="pair__title">' +
+            esc(title) +
+            '</p><p class="pair__note">' +
+            esc(note) +
+            "</p></div>" +
+            '<div class="pair__sides">' +
+            pairCardHTML(a) +
+            '<span class="pair__arrow" aria-hidden="true">↔</span>' +
+            pairCardHTML(b) +
+            "</div></div>"
+          );
+        }
+        var toastEl = null;
+        var toastTimer = null;
+        function toast(message) {
+          if (!toastEl) {
+            toastEl = document.createElement("div");
+            toastEl.className = "toast";
+            toastEl.setAttribute("role", "status");
+            toastEl.setAttribute("aria-live", "polite");
+            document.body.appendChild(toastEl);
+          }
+          toastEl.textContent = message;
+          toastEl.classList.add("is-shown");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove("is-shown");
+          }, 2000);
+        }
+        /* シートとダイアログの共通の動き: 背景のスクロール停止、Tab をパネル内に留める、閉じたらフォーカスを戻す */
+        var FOCUSABLE =
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        var lockCount = 0;
+        function lockScroll() {
+          lockCount += 1;
+          document.body.style.overflow = "hidden";
+        }
+        function unlockScroll() {
+          lockCount = Math.max(0, lockCount - 1);
+          if (lockCount === 0) document.body.style.overflow = "";
+        }
+        function trapTab(e, box) {
+          var items = Array.prototype.slice.call(
+            box.querySelectorAll(FOCUSABLE)
+          );
+          if (items.length === 0) {
+            e.preventDefault();
+            return;
+          }
+          var first = items[0];
+          var last = items[items.length - 1];
+          var active = document.activeElement;
+          if (e.shiftKey && (active === first || !box.contains(active))) {
+            e.preventDefault();
+            last.focus();
+          } else if (
+            !e.shiftKey &&
+            (active === last || !box.contains(active))
+          ) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        var dialogOpen = false;
+        function confirmDialog(message, opts) {
+          opts = opts || {};
+          return new Promise(function (resolve) {
+            var el = document.createElement("div");
+            el.className = "dialog";
+            el.innerHTML =
+              '<div class="dialog__backdrop" data-act="cancel"></div>' +
+              '<div class="dialog__box" role="alertdialog" aria-modal="true" aria-labelledby="dialog-msg">' +
+              '<p class="dialog__msg" id="dialog-msg">' +
+              esc(message) +
+              "</p>" +
+              '<div class="dialog__actions">' +
+              '<button type="button" class="btn btn--secondary" data-act="cancel">' +
+              esc(opts.cancelLabel || "キャンセル") +
+              "</button>" +
+              '<button type="button" class="btn ' +
+              (opts.danger ? "btn--danger" : "btn--primary") +
+              '" data-act="ok">' +
+              esc(opts.okLabel || "OK") +
+              "</button>" +
+              "</div></div>";
+            var prev = document.activeElement;
+            var box = el.querySelector(".dialog__box");
+            function done(ok) {
+              document.removeEventListener("keydown", onKey, true);
+              el.remove();
+              dialogOpen = false;
+              unlockScroll();
+              if (prev && prev.isConnected && prev.focus)
+                prev.focus({ preventScroll: true });
+              resolve(ok);
+            }
+            function onKey(e) {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                done(false);
+              } else if (e.key === "Tab") trapTab(e, box);
+            }
+            el.addEventListener("click", function (e) {
+              var act = e.target.closest("[data-act]");
+              if (act) done(act.getAttribute("data-act") === "ok");
+            });
+            document.addEventListener("keydown", onKey, true);
+            document.body.appendChild(el);
+            dialogOpen = true;
+            lockScroll();
+            el.querySelector('[data-act="ok"]').focus();
+          });
+        }
+        var sheetEl = null;
+        var sheetOnClose = null;
+        function openSheet(onClose) {
+          var el = document.getElementById("card-sheet");
+          if (!el.hidden) return;
+          sheetEl = el;
+          sheetOnClose = onClose || null;
+          el.hidden = false;
+          lockScroll();
+          var focusTarget = el.querySelector(".sheet__body [data-close]");
+          if (focusTarget) focusTarget.focus({ preventScroll: true });
+        }
+        function closeSheet() {
+          if (!sheetEl || sheetEl.hidden) return;
+          sheetEl.hidden = true;
+          unlockScroll();
+          var cb = sheetOnClose;
+          sheetEl = null;
+          sheetOnClose = null;
+          if (cb) cb();
+        }
+        document.addEventListener("click", function (e) {
+          if (
+            sheetEl &&
+            !sheetEl.hidden &&
+            e.target.closest("[data-close]") &&
+            sheetEl.contains(e.target)
+          )
+            closeSheet();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (!sheetEl || sheetEl.hidden || dialogOpen) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeSheet();
+          } else if (e.key === "Tab") trapTab(e, sheetEl.querySelector(".sheet__body"));
+        });
+        function legacyCopy(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          ta.style.opacity = "0";
+          var prev = document.activeElement;
+          document.body.appendChild(ta);
+          var ok = false;
+          try {
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            ok = document.execCommand("copy");
+          } catch (err) {
+            ok = false;
+          } finally {
+            ta.remove();
+            if (prev && prev.focus) prev.focus({ preventScroll: true });
+          }
+          return ok;
+        }
+        function copyToClipboard(text) {
+          function fallback() {
+            try {
+              return legacyCopy(text);
+            } catch (err) {
+              return false;
+            }
+          }
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              return navigator.clipboard.writeText(text).then(
+                function () {
+                  return true;
+                },
+                function () {
+                  return fallback();
+                }
+              );
+            }
+          } catch (err) {
+            /* 古い方式で試す */
+          }
+          return Promise.resolve(fallback());
+        }
+        /* ===== 画面の処理 ===== */
+        var selected = null;
+        var copying = false;
+        var fallbackText = null;
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        function prefersReducedMotion() {
+          return !!(
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          );
+        }
+        function renderStatus() {
+          $("status").innerHTML =
+            '<span class="status-bar__count"><strong>' +
+            filledCount() +
+            "</strong>/7枚 入力済み</span>" +
+            '<span class="status-bar__actions"><button type="button" class="text-btn" id="btn-reset">リセット</button></span>';
+        }
+        function renderHex() {
+          $("hexagram").innerHTML = hexagramHTML(selected);
+        }
+        function renderCopy() {
+          var n = filledCount();
+          var html =
+            n === 7
+              ? '<button type="button" class="btn btn--primary btn--block" id="btn-copy"' +
+                (copying ? " disabled" : "") +
+                ">テキストをコピー</button>"
+              : '<button type="button" class="btn btn--secondary btn--block" id="btn-copy"' +
+                (n === 0 || copying ? " disabled" : "") +
+                ">テキストをコピー(" +
+                n +
+                "/7枚)</button>";
+          $("copy-btn").innerHTML = html;
+          var fb = $("copy-fallback");
+          if (fallbackText === null) {
+            fb.hidden = true;
+            $("copy-fallback-text").value = "";
+          } else {
+            fb.hidden = false;
+            $("copy-fallback-text").value = fallbackText;
+          }
+        }
+        function expandHTML(x) {
+          var sc = scene();
+          return (
+            '<div class="expand"><h3 class="expand__title">広げて読む</h3>' +
+            '<p class="label">場面別の読み</p>' +
+            '<div class="seg seg--scene" role="group" aria-label="場面">' +
+            SCENES.map(function (s) {
+              return (
+                '<button type="button" class="seg__btn" data-scene="' +
+                esc(s.id) +
+                '" aria-pressed="' +
+                (s.id === sc) +
+                '">' +
+                esc(s.label) +
+                "</button>"
+              );
+            }).join("") +
+            "</div>" +
+            "<p>" +
+            esc(x.scenes[sc]) +
+            "</p>" +
+            '<p class="label">アドバイス</p><p>' +
+            esc(x.advice) +
+            "</p>" +
+            '<p class="label">連想される言葉</p><ul class="tags tags--sub">' +
+            x.words
+              .map(function (w) {
+                return '<li class="tag">' + esc(w) + "</li>";
+              })
+              .join("") +
+            "</ul>" +
+            '<p class="label">絵柄の象徴</p><p>' +
+            esc(x.symbol) +
+            "</p>" +
+            '<p class="expand__note">' +
+            esc(EXTRA_NOTE) +
+            "</p></div>"
+          );
+        }
+        function renderMeaning() {
+          var box = $("meaning");
+          var pairBox = $("pair-area");
+          if (!selected) {
+            box.className = "panel panel--dark";
+            box.innerHTML =
+              "<p>位置をタップして、出たカードを入れてください</p>";
+            pairBox.hidden = true;
+            return;
+          }
+          var pos = position(selected);
+          var r = reading(selected);
+          var head =
+            '<div class="panel__head"><span class="pos"><span class="pos__no">' +
+            circled(selected) +
+            "</span>" +
+            esc(pos.name) +
+            "</span>";
+          if (!r) {
+            box.className = "panel panel--dark";
+            box.innerHTML =
+              head +
+              "</div>" +
+              '<p><span class="label">表すもの</span><br>' +
+              esc(pos.meaning) +
+              "</p>" +
+              '<p><span class="label">問い</span><br>' +
+              esc(pos.question) +
+              "</p>" +
+              '<p class="muted small">まだカードが入っていません</p>' +
+              '<div class="panel__actions"><button type="button" class="btn btn--primary" id="btn-pick">カードを選ぶ</button></div>';
+          } else {
+            var c = r.card,
+              rev = r.reversed;
+            box.className = "panel";
+            box.innerHTML =
+              head +
+              '<span class="card-name"><span class="card-name__no">' +
+              c.no +
+              '</span><span class="card-name__ja">' +
+              esc(c.name) +
+              "</span>" +
+              '<span class="card-name__en">' +
+              esc(c.en) +
+              "</span></span></div>" +
+              '<p class="small muted">' +
+              esc(pos.meaning) +
+              "／問い: " +
+              esc(pos.question) +
+              "</p>" +
+              '<div class="seg" role="group" aria-label="カードの向き">' +
+              '<button type="button" class="seg__btn" data-rev="0" aria-pressed="' +
+              !rev +
+              '">正位置</button>' +
+              '<button type="button" class="seg__btn seg__btn--rev" data-rev="1" aria-pressed="' +
+              rev +
+              '">逆位置</button></div>' +
+              '<ul class="tags' +
+              (rev ? " tags--rev" : "") +
+              '">' +
+              r.keywords
+                .map(function (k) {
+                  return '<li class="tag">' + esc(k) + "</li>";
+                })
+                .join("") +
+              "</ul>" +
+              "<p>" +
+              esc(r.meaning) +
+              "</p>" +
+              '<p class="hint' +
+              (rev ? " hint--rev" : "") +
+              '">' +
+              esc(hintText(selected)) +
+              "</p>" +
+              expandHTML(r.extra) +
+              '<div class="panel__actions"><button type="button" class="btn btn--secondary" id="btn-change">カードを変える</button>' +
+              '<button type="button" class="btn btn--danger" id="btn-remove">カードを外す</button></div>';
+          }
+          var p = pairOf(selected);
+          $("pair-title").textContent = p.isResult
+            ? "④対策と合わせて読む"
+            : "向かい合う位置と比べる";
+          $("pair-body").innerHTML = pairHTML(selected, p.other);
+          pairBox.hidden = false;
+        }
+        function renderAll() {
+          renderStatus();
+          renderHex();
+          renderCopy();
+          renderMeaning();
+          if ($("question").value !== state.question)
+            $("question").value = state.question;
+        }
+        /* 入力が変わったら、コピーできなかったときの欄を閉じる(A6) */
+        function inputChanged() {
+          fallbackText = null;
+        }
+        function focusIn(id, selector) {
+          var el = $(id).querySelector(selector);
+          if (el) el.focus({ preventScroll: true });
+        }
+        function openPicker() {
+          if (!selected) return;
+          var pos = selected;
+          $("sheet-title").textContent = label(pos, true) + " のカードを選ぶ";
+          var cur = state.slots[pos - 1].card;
+          $("card-grid").innerHTML = CARDS.map(function (c) {
+            var used = usedAt(c.no);
+            var usedElse = used !== null && used !== pos;
+            var cls = "card-tile" + (cur === c.no ? " is-current" : "");
+            var note =
+              cur === c.no
+                ? '<span class="card-tile__note">選択中</span>'
+                : usedElse
+                ? '<span class="card-tile__note">' +
+                  circled(used) +
+                  "で使用中</span>"
+                : "";
+            return (
+              '<button type="button" class="' +
+              cls +
+              '" data-card="' +
+              c.no +
+              '"' +
+              (usedElse ? " disabled" : "") +
+              (cur === c.no ? ' aria-current="true"' : "") +
+              ">" +
+              '<span class="card-tile__no">' +
+              c.no +
+              '</span><span class="card-tile__name">' +
+              esc(c.name) +
+              "</span>" +
+              '<span class="card-tile__en">' +
+              esc(c.en) +
+              "</span>" +
+              note +
+              "</button>"
+            );
+          }).join("");
+          openSheet(function () {
+            renderAll();
+            focusIn("hexagram", '[data-pos="' + pos + '"]');
+          });
+        }
+        function scrollToMeaning() {
+          var box = $("meaning");
+          if (box.scrollIntoView)
+            box.scrollIntoView({
+              block: "nearest",
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+            });
+        }
+        function selectPos(pos) {
+          selected = pos;
+          renderAll();
+          if (!reading(pos)) openPicker();
+          else scrollToMeaning();
+        }
+        $("hexagram").addEventListener("click", function (e) {
+          var slot = e.target.closest("[data-pos]");
+          if (slot) selectPos(Number(slot.dataset.pos));
+        });
+        $("card-grid").addEventListener("click", function (e) {
+          var t = e.target.closest("[data-card]");
+          if (!t || t.disabled || !selected) return;
+          var before = filledCount();
+          var pos = selected;
+          var cur = state.slots[pos - 1].card;
+          var no = Number(t.dataset.card);
+          if (!setCard(pos, no)) return;
+          if (cur !== no) inputChanged();
+          closeSheet();
+          scrollToMeaning();
+          if (before < 7 && filledCount() === 7) toast("7枚そろいました");
+          else toast(label(pos, true) + "にカードを入れました");
+        });
+        $("meaning").addEventListener("click", function (e) {
+          var b = e.target.closest("button");
+          if (!b) return;
+          if (b.dataset.scene) {
+            setScene(b.dataset.scene);
+            renderAll();
+            focusIn("meaning", '[data-scene="' + b.dataset.scene + '"]');
+          } else if (b.dataset.rev !== undefined) {
+            var rev = b.dataset.rev === "1";
+            if (state.slots[selected - 1].reversed !== rev) inputChanged();
+            setReversed(selected, rev);
+            renderAll();
+            focusIn("meaning", '[data-rev="' + b.dataset.rev + '"]');
+          } else if (b.id === "btn-pick" || b.id === "btn-change") {
+            openPicker();
+          } else if (b.id === "btn-remove") {
+            var pos = selected;
+            clearCard(pos);
+            inputChanged();
+            toast(circled(pos) + "のカードを外しました");
+            renderAll();
+            focusIn("meaning", "#btn-pick");
+          }
+        });
+        $("pair-area").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-open-pos]");
+          if (b) selectPos(Number(b.dataset.openPos));
+        });
+        $("question").addEventListener("input", function (e) {
+          setQuestion(e.target.value);
+          if (fallbackText !== null) {
+            inputChanged();
+            renderCopy();
+          }
+        });
+        $("status").addEventListener("click", function (e) {
+          var b = e.target.closest("button");
+          if (!b || b.id !== "btn-reset") return;
+          confirmDialog("質問と7枚の入力をすべて消します。よろしいですか", {
+            okLabel: "消す",
+            danger: true,
+          }).then(function (ok) {
+            if (!ok) return;
+            resetAll();
+            selected = null;
+            inputChanged();
+            renderAll();
+            toast("リセットしました");
+          });
+        });
+        $("copy-area").addEventListener("click", function (e) {
+          var b = e.target.closest("#btn-copy");
+          if (!b || b.disabled || copying || filledCount() === 0) return;
+          copying = true;
+          var text = copyText();
+          renderCopy();
+          copyToClipboard(text).then(function (ok) {
+            copying = false;
+            if (ok) {
+              fallbackText = null;
+              toast("結果をコピーしました");
+            } else {
+              fallbackText = text;
+              toast("コピーできませんでした");
+            }
+            renderCopy();
+            if (ok) focusIn("copy-btn", "#btn-copy");
+          });
+        });
+        $("copy-fallback-text").addEventListener("focus", function (e) {
+          e.target.select();
+        });
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
